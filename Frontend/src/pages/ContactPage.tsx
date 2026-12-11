@@ -445,7 +445,7 @@ const ContactPage = () => {
                   <h3 className="text-xl font-serif text-ivory mb-4">Prefer Direct Contact?</h3>
                   <div className="flex flex-col sm:flex-row gap-4">
                     <a
-                      href="tel:+977"
+                      href="tel:+9779851042257"
                       className="flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-3 rounded-xl hover:from-emerald-500 hover:to-green-500 transition-all duration-300 transform hover:scale-105"
                     >
                       <Phone className="w-4 h-4" />

@@ -47,3 +47,6 @@ coverage/
 # Swagger auto-generated docs
 swagger.json
 swagger.yaml
+
+# Product backups written by seed:products
+backups/

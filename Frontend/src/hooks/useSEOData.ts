@@ -64,7 +64,7 @@ const getDefaultSEO = (path: string): SEOData => {
       description:
         "Trinity Waterproofing offers premium waterproofing solutions for residential and commercial properties. Comprehensive protection against water damage with 20+ years of expertise.",
       keywords: ["waterproofing", "Trinity Waterproofing", "Nepal", "bathroom waterproofing", "terrace waterproofing", "basement protection", "anti-termite treatment", "water damage prevention"],
-      ogImage: "/images/hero-bowl.jpg",
+      ogImage: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/logo_vfmrxy.png",
       isActive: true,
     },
     "/about": {
@@ -88,7 +88,7 @@ const getDefaultSEO = (path: string): SEOData => {
       description:
         "Discover the comprehensive waterproofing services offered by Trinity Waterproofing. From residential to commercial solutions, we ensure lasting protection against water damage.",
       keywords: ["waterproofing services", "Trinity Waterproofing", "residential waterproofing", "commercial waterproofing", "water damage protection"],
-      ogImage: "/images/sound-healing.jpg",
+      ogImage: "/images/services-hero.jpg",
       isActive: true,
     },
     "/faq": {
@@ -114,7 +114,7 @@ const getDefaultSEO = (path: string): SEOData => {
       isActive: true,
     },
     "/blog": {
-      title: "Blog - Insights on Sound Healing & Himalayan Culture | Trinity Waterproofing",
+      title: "Blog - Waterproofing Tips & News | Trinity Waterproofing",
       description: "trinitywaterproofing.com.np's blog features articles on waterproofing techniques, tips, and industry news.",
       keywords: ["waterproofing blog", "waterproofing articles", "Trinity Waterproofing insights", "industry news"],
       ogImage: "/images/blog-hero.jpg",
@@ -127,7 +127,7 @@ const getDefaultSEO = (path: string): SEOData => {
       ogImage: "/images/careers-hero.jpg",
       isActive: true,
     },
-    "/press-media": {
+    "/press": {
       title: "Press & Media - Trinity Waterproofing",
       description: "Access press releases, media mentions, and brand assets for Trinity Waterproofing.",
       keywords: ["press", "media", "press kit", "Trinity Waterproofing news", "media contact"],

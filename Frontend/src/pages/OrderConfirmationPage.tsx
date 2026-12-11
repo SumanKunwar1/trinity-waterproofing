@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { formatPrice } from "../services/product.service"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import {
   CheckCircle,
@@ -111,7 +112,7 @@ const OrderConfirmationPage = () => {
 
     // Create a simple invoice content
     const invoiceContent = `
-INVOICE - OMSound Nepal
+INVOICE - Trinity Waterproofing
 Order ID: ${order._id}
 Date: ${new Date(order.orderDate).toLocaleDateString()}
 
@@ -133,7 +134,7 @@ ${order.items
 
 SUMMARY:
 Subtotal: $${order.subtotal.toFixed(2)}
-Delivery: ${order.deliveryCharge === 0 ? "Free" : `$${order.deliveryCharge.toFixed(2)}`}
+Delivery: ${order.deliveryCharge === 0 ? "Free" : formatPrice(order.deliveryCharge)}
 Tax: $${order.tax.toFixed(2)}
 Total: $${order.totalAmount.toFixed(2)}
 
@@ -157,7 +158,7 @@ Thank you for your business!
       try {
         await navigator.share({
           title: `Order Confirmation - ${orderId}`,
-          text: `I just ordered some amazing singing bowls from OMSound Nepal!`,
+          text: `I just ordered waterproofing products from Trinity Waterproofing!`,
           url: window.location.href,
         })
       } catch (error) {
@@ -178,7 +179,7 @@ Thank you for your business!
     return (
       <div className="min-h-screen pt-24 bg-gray-50 flex items-center justify-center">
         <SEOHelmet
-          title="Loading Order | OMSound Nepal"
+          title="Loading Order | Trinity Waterproofing"
           description="Loading your order confirmation"
           noindex={true}
           keywords=""
@@ -195,7 +196,7 @@ Thank you for your business!
     return (
       <div className="min-h-screen pt-24 bg-gray-50 flex items-center justify-center">
         <SEOHelmet
-          title="Order Not Found | OMSound Nepal"
+          title="Order Not Found | Trinity Waterproofing"
           description="Order confirmation not found"
           noindex={true}
           keywords=""
@@ -230,8 +231,8 @@ Thank you for your business!
   return (
     <div className="min-h-screen pt-24 bg-gray-50">
       <SEOHelmet
-        title={`Order Confirmation - ${orderId} | OMSound Nepal`}
-        description="Your order has been confirmed. Thank you for choosing OMSound Nepal."
+        title={`Order Confirmation - ${orderId} | Trinity Waterproofing`}
+        description="Your order has been confirmed. Thank you for choosing Trinity Waterproofing."
         noindex={true}
         keywords=""
       />
@@ -291,7 +292,7 @@ Thank you for your business!
               <div className="mt-6 pt-4 border-t border-gray-200">
                 <div className="flex justify-between text-lg font-semibold text-charcoal">
                   <span>Total Amount:</span>
-                  <span>${order.totalAmount.toFixed(2)}</span>
+                  <span>{formatPrice(order.totalAmount)}</span>
                 </div>
               </div>
             </div>
@@ -345,10 +346,10 @@ Thank you for your business!
                   <div className="flex-1">
                     <h3 className="font-semibold text-charcoal">{item.productName}</h3>
                     <p className="text-charcoal/70 text-sm">Quantity: {item.quantity}</p>
-                    <p className="text-gold font-medium">${item.price.toFixed(2)} each</p>
+                    <p className="text-gold font-medium">{formatPrice(item.price)} each</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-charcoal">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-semibold text-charcoal">{formatPrice(item.price * item.quantity)}</p>
                   </div>
                 </div>
               ))}
@@ -359,21 +360,21 @@ Thank you for your business!
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-charcoal/70">Subtotal:</span>
-                  <span className="text-charcoal">${order.subtotal.toFixed(2)}</span>
+                  <span className="text-charcoal">{formatPrice(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-charcoal/70">Delivery:</span>
                   <span className="text-charcoal">
-                    {order.deliveryCharge === 0 ? "Free" : `$${order.deliveryCharge.toFixed(2)}`}
+                    {order.deliveryCharge === 0 ? "Free" : formatPrice(order.deliveryCharge)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-charcoal/70">Tax:</span>
-                  <span className="text-charcoal">${order.tax.toFixed(2)}</span>
+                  <span className="text-charcoal">{formatPrice(order.tax)}</span>
                 </div>
                 <div className="flex justify-between text-lg font-semibold text-charcoal pt-2 border-t border-gray-200">
                   <span>Total:</span>
-                  <span>${order.totalAmount.toFixed(2)}</span>
+                  <span>{formatPrice(order.totalAmount)}</span>
                 </div>
               </div>
             </div>
@@ -407,7 +408,7 @@ Thank you for your business!
                   <CheckCircle size={24} className="text-green-600" />
                 </div>
                 <h3 className="font-semibold text-charcoal mb-2">Delivery</h3>
-                <p className="text-sm text-charcoal/70">Enjoy your authentic Himalayan singing bowls!</p>
+                <p className="text-sm text-charcoal/70">We will contact you to confirm delivery.</p>
               </div>
             </div>
           </div>
@@ -451,14 +452,14 @@ Thank you for your business!
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="mailto:support@omsoundnepal.com"
+                href="mailto:info@trinitywaterproofing.com.np"
                 className="flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
               >
                 <Mail size={16} className="mr-2" />
                 Email Support
               </a>
               <a
-                href="tel:+977-1-234-5678"
+                href="tel:+9779851042257"
                 className="flex items-center justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
               >
                 <Phone size={16} className="mr-2" />

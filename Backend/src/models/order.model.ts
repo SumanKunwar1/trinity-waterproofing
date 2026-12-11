@@ -6,8 +6,7 @@ export interface IOrderItem {
   productImage: string
   quantity: number
   price: number
-  size?: string
-  tone?: string
+  packSize?: string
 }
 
 export interface IShippingAddress {
@@ -70,8 +69,7 @@ const orderSchema = new Schema<IOrder>(
         productImage: { type: String, required: [true, "Product image is required"] },
         quantity: { type: Number, required: [true, "Quantity is required"], min: 1 },
         price: { type: Number, required: [true, "Price is required"], min: 0 },
-        size: { type: String },
-        tone: { type: String },
+        packSize: { type: String },
       },
     ],
     shippingAddress: {

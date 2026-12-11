@@ -2,7 +2,7 @@
 
 import SEOHelmet from "../components/seo/SEOHelmet"
 import HeroSection from "../components/home/HeroSection"
-import HealingSection from "../components/home/HealingSection"
+import ProductRangeSection from "../components/home/ProductRangeSection"
 import FeaturedProducts from "../components/home/FeaturedProducts"
 import CraftSection from "../components/home/CraftSection"
 import ModernSection from "../components/home/ModernSection"
@@ -33,8 +33,8 @@ const HomePage = () => {
       {/* Hero Section */}
       <HeroSection />
 
-      {/* Healing/Products Section */}
-      <HealingSection />
+      {/* Product range */}
+      <ProductRangeSection />
 
 
        {/* Featured Products - now shows 4 rows (12 products) */}

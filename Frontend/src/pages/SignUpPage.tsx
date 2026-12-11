@@ -140,7 +140,7 @@ const SignUpPage = () => {
         keywords={seo.keywords}
         type={seo.type}
         noindex={seo.noindex}
-        url="https://omsoundnepal.com/signup"
+        url="https://www.trinitywaterproofing.com.np/signup"
       />
 
       <div className="container-custom py-16">
@@ -150,7 +150,7 @@ const SignUpPage = () => {
               {/* Header */}
               <div className="text-center mb-8">
                 <h1 className="text-3xl font-serif text-gold mb-2">Create Account</h1>
-                <p className="text-ivory/80">Join the OMSound Nepal community</p>
+                <p className="text-ivory/80">Create your Trinity Waterproofing account</p>
               </div>
 
               {/* Sign Up Form */}

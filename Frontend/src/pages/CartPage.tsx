@@ -1,6 +1,8 @@
 // CartPage.tsx
 "use client"
 import { useNavigate } from "react-router-dom"
+import { formatPrice } from "../services/product.service"
+import { PRICING } from "../config/index"
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ArrowLeft } from "lucide-react"
 import SEOHelmet from "../components/seo/SEOHelmet"
 import { useAuth } from "../context/AuthContext"
@@ -20,15 +22,15 @@ const CartPage = () => {
     navigate("/checkout")
   }
 
-  const deliveryCharge = totalPrice >= 100 ? 0 : 15
-  const tax = totalPrice * 0.13
+  const deliveryCharge = totalPrice >= PRICING.freeDeliveryThreshold ? 0 : PRICING.deliveryCharge
+  const tax = totalPrice * PRICING.vatRate
   const finalTotal = totalPrice + deliveryCharge + tax
 
   return (
     <div className="min-h-screen pt-24 bg-gray-50">
       <SEOHelmet
-        title="Shopping Cart | OMSound Nepal"
-        description="Review your selected singing bowls and proceed to checkout"
+        title="Shopping Cart | Trinity Waterproofing"
+        description="Review your selected waterproofing products and proceed to checkout"
         noindex={true} 
         keywords={""}
       />
@@ -54,7 +56,7 @@ const CartPage = () => {
               </div>
               <h2 className="text-2xl font-serif text-charcoal mb-4">Your cart is empty</h2>
               <p className="text-charcoal/70 mb-8">
-                Discover our beautiful collection of authentic Himalayan singing bowls
+                Browse our membranes, coatings and repair products
               </p>
               <button
                 onClick={() => navigate("/shop")}
@@ -78,7 +80,7 @@ const CartPage = () => {
                       <AnimatedSection key={item.product.id} delay={0.1 * index}>
                         <div className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg hover:border-gold/30 transition-colors">
                           <img
-                            src={item.product.image || "/placeholder.svg"}
+                            src={item.product.images?.[0] || "/placeholder.svg"}
                             alt={item.product.name}
                             className="w-24 h-24 object-cover rounded-lg"
                           />
@@ -86,19 +88,13 @@ const CartPage = () => {
                           <div className="flex-1">
                             <h3 className="font-semibold text-charcoal mb-2">{item.product.name}</h3>
                             <div className="flex flex-wrap gap-2 mb-3">
-                              <span className="text-xs bg-gold/20 text-gold px-2 py-1 rounded-full">
-                                {item.product.size}
-                              </span>
-                              <span className="text-xs bg-gold/20 text-gold px-2 py-1 rounded-full">
-                                {item.product.tone} Tone
-                              </span>
-                              {item.product.musicalNote && (
-                                <span className="text-xs bg-gold/20 text-gold px-2 py-1 rounded-full">
-                                  {item.product.musicalNote}
+                              {[item.product.category, item.product.packSize].filter(Boolean).map((tag) => (
+                                <span key={tag} className="text-xs bg-gold/20 text-gold px-2 py-1 rounded-full">
+                                  {tag}
                                 </span>
-                              )}
+                              ))}
                             </div>
-                            <p className="text-lg font-bold text-gold">${item.product.price.toFixed(2)}</p>
+                            <p className="text-lg font-bold text-gold">{formatPrice(item.product.price)}</p>
                           </div>
 
                           {/* Quantity Controls */}
@@ -149,7 +145,7 @@ const CartPage = () => {
                   <div className="space-y-4 mb-6">
                     <div className="flex justify-between text-charcoal/80">
                       <span>Subtotal ({totalItems} items)</span>
-                      <span>${totalPrice.toFixed(2)}</span>
+                      <span>{formatPrice(totalPrice)}</span>
                     </div>
 
                     <div className="flex justify-between text-charcoal/80">
@@ -158,20 +154,20 @@ const CartPage = () => {
                         {deliveryCharge === 0 ? (
                           <span className="text-green-600 font-medium">Free</span>
                         ) : (
-                          `$${deliveryCharge.toFixed(2)}`
+                          formatPrice(deliveryCharge)
                         )}
                       </span>
                     </div>
 
                     <div className="flex justify-between text-charcoal/80">
                       <span>Tax (13%)</span>
-                      <span>${tax.toFixed(2)}</span>
+                      <span>{formatPrice(tax)}</span>
                     </div>
 
                     <div className="border-t border-gray-200 pt-4">
                       <div className="flex justify-between text-lg font-semibold text-charcoal">
                         <span>Total</span>
-                        <span>${finalTotal.toFixed(2)}</span>
+                        <span>{formatPrice(finalTotal)}</span>
                       </div>
                     </div>
                   </div>
@@ -185,7 +181,7 @@ const CartPage = () => {
                     </div>
                   )}
 
-                  {totalPrice >= 100 && (
+                  {totalPrice >= PRICING.freeDeliveryThreshold && (
                     <div className="mb-6 p-3 bg-green-50 border border-green-200 rounded-lg">
                       <p className="text-sm text-green-700 font-medium">🎉 You qualify for free shipping!</p>
                     </div>

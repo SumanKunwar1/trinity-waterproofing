@@ -5,127 +5,183 @@ export interface Product {
   id: string
   name: string
   price: number
-  // ✅ Waterproofing specific fields (REQUIRED)
-  coverage: string // e.g., "250 sq ft"
-  type: string // e.g., "Liquid Membrane", "Sheet", "Paint"
-  application: string // e.g., "Roof", "Basement", "Bathroom"
-  waterproofingRating: string // e.g., "Class A", "Class B", "Class C"
-  durationYears: number // warranty duration
-  // ✅ Common product fields
-  images?: string[] // Array of product images
+  brand?: string
+  category?: string
+  type: string
+  packSize?: string
+  coverage?: string
+  /** Comma-separated application areas, e.g. "Roof, Basement" */
+  application?: string
+  waterproofingRating?: string
+  durationYears?: number
+  images?: string[]
+  video?: string
   description: string
   details?: string[]
-  category?: string
-  brand?: string
+  applicationInstructions?: string[]
+  inStock?: boolean
+  featured?: boolean
   rating?: number
   reviewCount?: number
-  inStock?: boolean
-  applicationInstructions?: string[]
-  // ✅ Optional media
-  audio?: string
-  video?: string
-  // ✅ SEO fields
   seoTitle?: string
   seoDescription?: string
   seoKeywords?: string
-  // ✅ Timestamps
   createdAt?: string
   updatedAt?: string
 }
 
+export type ProductSort = "newest" | "oldest" | "price-asc" | "price-desc" | "name-asc" | "name-desc" | "featured"
+
+export interface ProductQuery {
+  page?: number
+  limit?: number
+  search?: string
+  category?: string[]
+  type?: string[]
+  brand?: string[]
+  application?: string[]
+  inStock?: boolean
+  featured?: boolean
+  minPrice?: number
+  maxPrice?: number
+  sort?: ProductSort
+}
+
+export interface Pagination {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  hasNextPage: boolean
+  hasPrevPage: boolean
+}
+
+export interface PaginatedProducts {
+  products: Product[]
+  pagination: Pagination
+}
+
+export interface ProductFilters {
+  categories: string[]
+  types: string[]
+  brands: string[]
+  applications: string[]
+  categoryCounts: Record<string, number>
+  priceRange: { min: number; max: number }
+}
+
+/** "Roof, Basement" -> ["Roof", "Basement"] */
+export const splitApplications = (value?: string) =>
+  (value || "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean)
+
+export const formatPrice = (price: number) => `Rs ${Number(price || 0).toLocaleString("en-IN")}`
+
+export class ApiError extends Error {
+  status: number
+  fieldErrors: Record<string, string>
+  constructor(message: string, status: number, fieldErrors: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.fieldErrors = fieldErrors
+  }
+}
+
+const adminToken = () => sessionStorage.getItem("adminToken")
+
+const toQueryString = (query: ProductQuery) => {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null || value === "") continue
+    if (Array.isArray(value)) {
+      if (value.length) params.set(key, value.join(","))
+    } else {
+      params.set(key, String(value))
+    }
+  }
+  const qs = params.toString()
+  return qs ? `?${qs}` : ""
+}
+
 class ProductService {
-  private async makeRequest(url: string, options: RequestInit = {}): Promise<any> {
+  private async request<T>(url: string, options: RequestInit = {}, admin = false): Promise<T> {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 60000) // uploads can be slow
+
+    const headers: Record<string, string> = { ...(options.headers as Record<string, string>) }
+    if (admin) {
+      const token = adminToken()
+      if (token) headers.Authorization = `Bearer ${token}`
+    }
+
     try {
-      // Add timeout to prevent hanging requests
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), 30000) // 30 second timeout
-
-      const response = await fetch(`${API_BASE_URL}${url}`, {
-        ...options,
-        signal: controller.signal,
-        headers: {
-          ...options.headers,
-        },
-      })
-
-      clearTimeout(timeout)
+      const response = await fetch(`${API_BASE_URL}${url}`, { ...options, headers, signal: controller.signal })
+      const data = await response.json().catch(() => ({}))
 
       if (!response.ok) {
-        let errorData = { message: "" }
-        try {
-          errorData = await response.json()
-        } catch (e) {
-          errorData = { message: `HTTP error! status: ${response.status}` }
+        if (admin && response.status === 401) {
+          window.dispatchEvent(new Event("admin-session-expired"))
         }
-
-        console.error("API Error Response:", {
-          status: response.status,
-          statusText: response.statusText,
-          data: errorData,
-        })
-
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`)
+        throw new ApiError(
+          data.message || `Request failed (${response.status})`,
+          response.status,
+          data.errors || {},
+        )
       }
-
-      const data = await response.json()
-      return data
+      return data as T
     } catch (error) {
-      if (error instanceof Error) {
-        if (error.name === "AbortError") {
-          console.error("API request timeout")
-          throw new Error("Request timeout - please try again")
-        }
-        console.error("API request failed:", error.message)
-        throw error
+      if (error instanceof DOMException && error.name === "AbortError") {
+        throw new ApiError("The request took too long. Please try again.", 408)
       }
-      throw new Error("Unknown error occurred during API request")
+      if (error instanceof ApiError) throw error
+      throw new ApiError("Could not reach the server. Check your connection and try again.", 0)
+    } finally {
+      clearTimeout(timeout)
     }
   }
 
-  async getProducts(): Promise<Product[]> {
-    return this.makeRequest("/products")
+  /** Paginated, filtered list. Used by the shop and the admin table. */
+  list(query: ProductQuery = {}): Promise<PaginatedProducts> {
+    return this.request(`/products${toQueryString({ page: 1, ...query })}`)
   }
 
-  async getProductsForShop(): Promise<Product[]> {
-    return this.makeRequest("/products/shop")
+  /** Every product, unpaginated (small lists such as related products). */
+  getAll(query: Omit<ProductQuery, "page" | "limit"> = {}): Promise<Product[]> {
+    return this.request(`/products${toQueryString(query)}`)
   }
 
-  async getProductById(id: string): Promise<Product> {
-    return this.makeRequest(`/products/${id}`)
+  getFilters(): Promise<ProductFilters> {
+    return this.request("/products/filters")
   }
 
-  async createProduct(formData: FormData): Promise<Product> {
-    // Validate that images exist before sending
-    const images = formData.getAll("images")
-    if (!images || images.length === 0) {
-      throw new Error("At least one image is required")
-    }
-
-    // Validate FormData content
-    const body = Object.fromEntries(formData)
-    console.log("Creating product with data:", {
-      ...body,
-      images: `${images.length} images`,
-    })
-
-    return this.makeRequest("/products", {
-      method: "POST",
-      body: formData,
-    })
+  getFeatured(limit = 8): Promise<Product[]> {
+    return this.request(`/products/featured?limit=${limit}`)
   }
 
-  async updateProduct(id: string, formData: FormData): Promise<Product> {
-    console.log("Updating product:", id)
-    return this.makeRequest(`/products/${id}`, {
-      method: "PUT",
-      body: formData,
-    })
+  getProductById(id: string): Promise<Product> {
+    return this.request(`/products/${encodeURIComponent(id)}`)
   }
 
-  async deleteProduct(id: string): Promise<void> {
-    return this.makeRequest(`/products/${id}`, {
-      method: "DELETE",
-    })
+  createProduct(formData: FormData): Promise<Product> {
+    return this.request("/products", { method: "POST", body: formData }, true)
+  }
+
+  updateProduct(id: string, formData: FormData): Promise<Product> {
+    return this.request(`/products/${encodeURIComponent(id)}`, { method: "PUT", body: formData }, true)
+  }
+
+  updateStatus(id: string, status: { inStock?: boolean; featured?: boolean }): Promise<Product> {
+    return this.request(
+      `/products/${encodeURIComponent(id)}/status`,
+      { method: "PATCH", body: JSON.stringify(status), headers: { "Content-Type": "application/json" } },
+      true,
+    )
+  }
+
+  deleteProduct(id: string): Promise<{ message: string }> {
+    return this.request(`/products/${encodeURIComponent(id)}`, { method: "DELETE" }, true)
   }
 }
 

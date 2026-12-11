@@ -8,7 +8,7 @@ const logger = createLogger({
     format.errors({ stack: true }),
     format.json()
   ),
-  defaultMeta: { service: 'omsound-backend' },
+  defaultMeta: { service: 'trinity-waterproofing-backend' },
   transports: [
     new transports.File({ filename: 'error.log', level: 'error' }),
     new transports.File({ filename: 'combined.log' }),

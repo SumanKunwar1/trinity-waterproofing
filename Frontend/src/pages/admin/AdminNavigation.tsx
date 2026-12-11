@@ -165,7 +165,7 @@ const AdminNavigation = () => {
           <h3 className="text-lg font-medium text-gray-900 mb-4">Header Navigation Preview</h3>
           <div className="bg-navy text-white p-4 rounded">
             <div className="flex items-center justify-between">
-              <div className="font-serif text-gold text-xl">OMSound Nepal</div>
+              <div className="font-serif text-gold text-xl">Trinity Waterproofing</div>
               <div className="flex space-x-6">
                 {headerItems.filter(item => item.isActive && !item.parentId).map(item => (
                   <a key={item.id} href={item.path} className="text-white hover:text-gold">

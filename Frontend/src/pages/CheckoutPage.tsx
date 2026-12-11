@@ -1,6 +1,8 @@
 "use client"
 
 import { Link, useNavigate } from "react-router-dom"
+import { formatPrice } from "../services/product.service"
+import { PRICING } from "../config/index"
 import { useState } from "react"
 import { CreditCard, Truck, MapPin, Check, AlertCircle, CheckCircle } from "lucide-react"
 import SEOHelmet from "../components/seo/SEOHelmet"
@@ -34,8 +36,8 @@ const CheckoutPage = () => {
 
   // Calculate totals
   const subtotal = totalPrice
-  const deliveryCharge = subtotal >= 100 ? 0 : 15
-  const tax = subtotal * 0.13
+  const deliveryCharge = subtotal >= PRICING.freeDeliveryThreshold ? 0 : PRICING.deliveryCharge
+  const tax = subtotal * PRICING.vatRate
   const total = subtotal + deliveryCharge + tax
 
   // Validation function
@@ -90,11 +92,10 @@ const CheckoutPage = () => {
         items: cart.map((item) => ({
           productId: item.product.id,
           productName: item.product.name,
-          productImage: item.product.image || "",
+          productImage: item.product.images?.[0] || "",
           quantity: item.quantity,
           price: item.product.price,
-          size: item.product.size,
-          tone: item.product.tone,
+          packSize: item.product.packSize,
         })),
         shippingAddress,
         paymentMethod: selectedPayment,
@@ -146,7 +147,7 @@ const CheckoutPage = () => {
     return (
       <div className="min-h-screen pt-24 bg-gray-50 flex items-center justify-center">
         <SEOHelmet
-          title="Order Confirmed! | OMSound Nepal"
+          title="Order Confirmed! | Trinity Waterproofing"
           description="Your order has been successfully placed."
           noindex={true}
           keywords=""
@@ -181,8 +182,8 @@ const CheckoutPage = () => {
   return (
     <div className="min-h-screen pt-24 bg-gray-50">
       <SEOHelmet
-        title="Checkout | OMSound Nepal"
-        description="Complete your purchase of authentic Himalayan singing bowls"
+        title="Checkout | Trinity Waterproofing"
+        description="Complete your purchase of Trinity Waterproofing products"
         noindex={true}
         keywords=""
       />
@@ -422,18 +423,18 @@ const CheckoutPage = () => {
                   {cart.map((item) => (
                     <div key={item.product.id} className="flex items-center gap-3">
                       <img
-                        src={item.product.image || "/placeholder.svg"}
+                        src={item.product.images?.[0] || "/placeholder.svg"}
                         alt={item.product.name}
                         className="w-16 h-16 object-cover rounded-lg"
                       />
                       <div className="flex-1">
                         <h3 className="font-medium text-charcoal text-sm">{item.product.name}</h3>
                         <p className="text-charcoal/70 text-xs">
-                          {item.product.size} • {item.product.tone}
+                          {[item.product.packSize, item.product.category].filter(Boolean).join(" • ")}
                         </p>
                         <p className="text-charcoal/70 text-xs">Qty: {item.quantity}</p>
                       </div>
-                      <p className="font-medium text-charcoal">${(item.product.price * item.quantity).toFixed(2)}</p>
+                      <p className="font-medium text-charcoal">{formatPrice(item.product.price * item.quantity)}</p>
                     </div>
                   ))}
                 </div>
@@ -442,26 +443,26 @@ const CheckoutPage = () => {
                 <div className="border-t border-gray-200 pt-4 space-y-3">
                   <div className="flex justify-between text-charcoal/80">
                     <span>Subtotal</span>
-                    <span>${subtotal.toFixed(2)}</span>
+                    <span>{formatPrice(subtotal)}</span>
                   </div>
                   <div className="flex justify-between text-charcoal/80">
                     <span>Delivery</span>
-                    <span>{deliveryCharge === 0 ? "Free" : `$${deliveryCharge.toFixed(2)}`}</span>
+                    <span>{deliveryCharge === 0 ? "Free" : formatPrice(deliveryCharge)}</span>
                   </div>
                   <div className="flex justify-between text-charcoal/80">
                     <span>Tax (13%)</span>
-                    <span>${tax.toFixed(2)}</span>
+                    <span>{formatPrice(tax)}</span>
                   </div>
                   <div className="border-t border-gray-200 pt-3">
                     <div className="flex justify-between text-lg font-semibold text-charcoal">
                       <span>Total</span>
-                      <span>${total.toFixed(2)}</span>
+                      <span>{formatPrice(total)}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Free Shipping Notice */}
-                {subtotal >= 100 && (
+                {subtotal >= PRICING.freeDeliveryThreshold && (
                   <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
                     <div className="flex items-center">
                       <Truck size={16} className="text-green-600 mr-2" />

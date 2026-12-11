@@ -109,9 +109,9 @@ const BlogPage = () => {
 
   // Update the default SEO to handle cases where seoData is null
   const defaultSEO = {
-    title: "Blog - Insights & Wisdom | OMSound Nepal",
-    description: "Explore articles on sound healing, meditation, Himalayan culture, and the art of singing bowls.",
-    keywords: ["sound healing blog", "meditation articles", "singing bowls insights", "himalayan culture"],
+    title: "Blog - Insights & Wisdom | Trinity Waterproofing",
+    description: "Waterproofing tips, product guides and project stories from Trinity Waterproofing.",
+    keywords: ["waterproofing blog", "waterproofing tips", "roof leakage solutions", "Trinity Waterproofing"],
     ogImage: "/images/blog-hero.jpg",
     isActive: true
   }
@@ -199,7 +199,7 @@ const BlogPage = () => {
         image={currentSEO.ogImage}
         type="website"
         structuredData={seoData?.structuredData}
-        url="https://omsoundnepal.com/blog"
+        url="https://www.trinitywaterproofing.com.np/blog"
       />
 
       {/* Hero Section */}
@@ -215,7 +215,7 @@ const BlogPage = () => {
             Insights & Wisdom
           </h1>
           <p className="text-xl md:text-2xl text-ivory/80 max-w-3xl mx-auto">
-            Explore our blog for articles on sound healing, meditation, Himalayan culture, and the art of singing bowls.
+            Waterproofing tips, product guides and project stories from Trinity Waterproofing.
           </p>
         </div>
       </motion.div>
@@ -265,7 +265,7 @@ const BlogPage = () => {
         <div className="container-custom">
           <h2 className="text-4xl font-serif text-gold mb-6">Join Our Community</h2>
           <p className="text-xl text-ivory/80 max-w-2xl mx-auto mb-10">
-            Subscribe to our newsletter for the latest articles, exclusive offers, and sound healing tips.
+            Subscribe to our newsletter for the latest articles, exclusive offers, and waterproofing tips.
           </p>
           <a
             href="/newsletter-signup"

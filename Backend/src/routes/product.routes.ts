@@ -3,59 +3,29 @@ import {
   createProduct,
   getProducts,
   getProductById,
+  getProductFilters,
+  getFeaturedProducts,
   updateProduct,
+  updateProductStatus,
   deleteProduct,
-  getProductsForShop,
 } from "../controllers/product.controller"
 import { uploadFiles } from "../utils/multer"
 import { asyncHandler } from "../utils/asyncHandler.utils"
+import { requireAdmin } from "../middleware/adminAuth.middleware"
 
 const router = express.Router()
 
-// Add logging middleware
-router.use((req, res, next) => {
-  console.log(`[PRODUCT] ${req.method} ${req.path}`)
-  next()
-})
-
-// Public routes
-router.get("/shop", asyncHandler(getProductsForShop))
+// Public. Specific paths must come before "/:id".
+router.get("/", asyncHandler(getProducts))
+router.get("/shop", asyncHandler(getProducts))
+router.get("/filters", asyncHandler(getProductFilters))
+router.get("/featured", asyncHandler(getFeaturedProducts))
 router.get("/:id", asyncHandler(getProductById))
 
-// Admin routes - Ensure GET / comes after specific routes
-router.get("/", asyncHandler(getProducts))
-
-// POST route with multer and specific error handling
-router.post(
-  "/",
-  (req, res, next) => {
-    console.log("[PRODUCT] POST - Starting file upload")
-    next()
-  },
-  uploadFiles,
-  (req, res, next) => {
-    console.log("[PRODUCT] POST - Files received:", {
-      images: (req.files as any)?.images?.length || 0,
-      video: (req.files as any)?.video?.length || 0,
-      fields: Object.keys(req.body),
-    })
-    next()
-  },
-  asyncHandler(createProduct),
-)
-
-// PUT route with multer
-router.put(
-  "/:id",
-  (req, res, next) => {
-    console.log(`[PRODUCT] PUT ${req.params.id} - Starting file upload`)
-    next()
-  },
-  uploadFiles,
-  asyncHandler(updateProduct),
-)
-
-// DELETE route
-router.delete("/:id", asyncHandler(deleteProduct))
+// Admin only
+router.post("/", requireAdmin, uploadFiles, asyncHandler(createProduct))
+router.put("/:id", requireAdmin, uploadFiles, asyncHandler(updateProduct))
+router.patch("/:id/status", requireAdmin, asyncHandler(updateProductStatus))
+router.delete("/:id", requireAdmin, asyncHandler(deleteProduct))
 
 export default router

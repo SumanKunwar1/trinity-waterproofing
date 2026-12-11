@@ -167,7 +167,7 @@ const AdminSEO = () => {
     return {
       title: formData.title || "Page Title",
       description: formData.description || "Page description will appear here...",
-      url: `https://omsounds.com${formData.path || "/page-url"}`,
+      url: `https://www.trinitywaterproofing.com.np${formData.path || "/page-url"}`,
     }
   }
 
@@ -388,7 +388,7 @@ const AdminSEO = () => {
                       <div className="p-4">
                         <div className="font-medium text-gray-900 truncate">{preview.title}</div>
                         <div className="text-gray-600 text-sm mt-1 line-clamp-2">{preview.description}</div>
-                        <div className="text-gray-500 text-xs mt-2">omsounds.com</div>
+                        <div className="text-gray-500 text-xs mt-2">trinitywaterproofing.com.np</div>
                       </div>
                     </div>
                   </div>

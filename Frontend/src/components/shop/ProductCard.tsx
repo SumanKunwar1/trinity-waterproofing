@@ -7,7 +7,7 @@ import { ShoppingCart, Star, Zap } from "lucide-react"
 import { useCart } from "../../context/CartContext"
 import { useAuth } from "../../context/AuthContext"
 import LoginModal from "../auth/LoginModal"
-import type { Product } from "../../services/product.service"
+import { formatPrice, splitApplications, type Product } from "../../services/product.service"
 
 interface ProductCardProps {
   product: Product
@@ -68,7 +68,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     <>
       <Link
         to={`/product/${product.id}`}
-        className="block h-full"
+        className="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-xl"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -133,16 +133,16 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           {/* Content */}
           <div className="p-4 flex flex-col flex-grow">
-            {/* Tags */}
+            {/* Category & pack */}
             <div className="flex gap-1 mb-2 flex-wrap">
-              {product.type && (
-                <span className="text-xs bg-gold/15 text-gold px-2 py-0.5 rounded-full border border-gold/20">
-                  {product.type}
+              {product.category && (
+                <span className="text-[11px] bg-gold/15 text-gold px-2 py-0.5 rounded-full border border-gold/20">
+                  {product.category}
                 </span>
               )}
-              {product.application && (
-                <span className="text-xs bg-gold/15 text-gold px-2 py-0.5 rounded-full border border-gold/20">
-                  {product.application}
+              {product.packSize && (
+                <span className="text-[11px] bg-ivory/10 text-ivory/80 px-2 py-0.5 rounded-full border border-ivory/10">
+                  {product.packSize}
                 </span>
               )}
             </div>
@@ -150,16 +150,25 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             {/* Name & Price */}
             <div className="flex justify-between items-start mb-2 gap-2">
               <h3 className="font-serif text-sm text-ivory leading-tight flex-1">{product.name}</h3>
-              <span className="font-bold text-gold text-sm whitespace-nowrap">Rs {product.price.toLocaleString()}</span>
+              <span className="font-bold text-gold text-sm whitespace-nowrap">{formatPrice(product.price)}</span>
             </div>
 
-            {/* Rating */}
-            <div className="flex items-center gap-1 mb-2">
-              <div className="flex items-center">{renderStars(product.rating || 0)}</div>
-              <span className="text-ivory/50 text-xs">
-                {(product.rating || 0).toFixed(1)} ({product.reviewCount || 0})
-              </span>
-            </div>
+            {/* Rating (only when there are real reviews) */}
+            {(product.reviewCount || 0) > 0 && (
+              <div className="flex items-center gap-1 mb-2">
+                <div className="flex items-center">{renderStars(product.rating || 0)}</div>
+                <span className="text-ivory/50 text-xs">
+                  {(product.rating || 0).toFixed(1)} ({product.reviewCount})
+                </span>
+              </div>
+            )}
+
+            {/* Where to use */}
+            {product.application && (
+              <p className="text-ivory/50 text-[11px] mb-1.5 line-clamp-1">
+                For: {splitApplications(product.application).join(" · ")}
+              </p>
+            )}
 
             {/* Description */}
             <p className="text-ivory/60 text-xs leading-relaxed line-clamp-2 flex-grow">{product.description}</p>

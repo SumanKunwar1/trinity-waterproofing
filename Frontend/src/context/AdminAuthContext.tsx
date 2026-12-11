@@ -1,26 +1,26 @@
-"use client"
-
 // context/AdminAuthContext.tsx
-import { createContext, useContext, useState, type ReactNode, useEffect } from "react"
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 
-interface AdminUser {
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
+export interface AdminUser {
   _id: string
   username: string
+  fullName: string
   email: string
   role: "admin" | "sub-admin"
   status: "active" | "inactive"
   createdAt: string
-  firstName: string
-  lastName: string
 }
 
 interface AdminAuthContextType {
   adminUser: AdminUser | null
-  login: (username: string, password: string) => Promise<boolean>
+  /** Resolves to null on success, or an error message to show. */
+  login: (emailOrUsername: string, password: string) => Promise<string | null>
   logout: () => void
-  isLoading: boolean // For login button loading state
-  isAuthLoading: boolean // For initial authentication loading state
+  isLoading: boolean
+  isAuthLoading: boolean
   hasPermission: (permission: string) => boolean
   token: string | null
 }
@@ -35,93 +35,87 @@ export function useAdminAuth() {
   return context
 }
 
-interface AdminAuthProviderProps {
-  children: ReactNode
-}
+const USER_KEY = "adminUser"
+const TOKEN_KEY = "adminToken"
 
-export function AdminAuthProvider({ children }: AdminAuthProviderProps) {
+export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null)
-  const [isLoading, setIsLoading] = useState(false) // For login button
-  const [isAuthLoading, setIsAuthLoading] = useState(true) // For initial auth check
   const [token, setToken] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [isAuthLoading, setIsAuthLoading] = useState(true)
   const navigate = useNavigate()
 
-  // Load user from sessionStorage on initial mount
-  useEffect(() => {
-    const storedUser = sessionStorage.getItem("adminUser")
-    const storedToken = sessionStorage.getItem("adminToken")
-    if (storedUser && storedToken) {
-      setAdminUser(JSON.parse(storedUser))
-      setToken(storedToken)
-    }
-    setIsAuthLoading(false) // Authentication check is complete
+  const clearSession = useCallback(() => {
+    setAdminUser(null)
+    setToken(null)
+    sessionStorage.removeItem(USER_KEY)
+    sessionStorage.removeItem(TOKEN_KEY)
   }, [])
 
-  // Simplified permission system - always return true for all permissions
-  const hasPermission = (): boolean => {
-    return true
-  }
+  // Restore a saved session, but only if the server still accepts its token.
+  useEffect(() => {
+    const storedToken = sessionStorage.getItem(TOKEN_KEY)
+    if (!storedToken) {
+      setIsAuthLoading(false)
+      return
+    }
 
-  const login = async (username: string, password: string): Promise<boolean> => {
+    fetch(`${API_BASE_URL}/admin/me`, { headers: { Authorization: `Bearer ${storedToken}` } })
+      .then(async (res) => {
+        if (!res.ok) throw new Error("expired")
+        const body = await res.json()
+        setAdminUser(body.data.user)
+        setToken(storedToken)
+        sessionStorage.setItem(USER_KEY, JSON.stringify(body.data.user))
+      })
+      .catch(clearSession)
+      .finally(() => setIsAuthLoading(false))
+  }, [clearSession])
+
+  const logout = useCallback(() => {
+    clearSession()
+    navigate("/admin/login")
+  }, [clearSession, navigate])
+
+  // API calls fire this event when the server says the token is no longer valid.
+  useEffect(() => {
+    const onExpired = () => {
+      if (sessionStorage.getItem(TOKEN_KEY)) logout()
+    }
+    window.addEventListener("admin-session-expired", onExpired)
+    return () => window.removeEventListener("admin-session-expired", onExpired)
+  }, [logout])
+
+  const login = async (emailOrUsername: string, password: string): Promise<string | null> => {
     setIsLoading(true)
     try {
-      const REQUIRED_EMAIL = "sammihimalayan@gmail.com"
-      const REQUIRED_PASSWORD = "@m$@UnDNe:)"
+      const res = await fetch(`${API_BASE_URL}/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: emailOrUsername.trim(), password }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) return body.message || "Login failed. Please try again."
 
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      if (username === REQUIRED_EMAIL && password === REQUIRED_PASSWORD) {
-        const mockAdminUser: AdminUser = {
-          _id: "1",
-          username: "admin",
-          email: REQUIRED_EMAIL,
-          role: "admin",
-          status: "active",
-          createdAt: new Date().toISOString(),
-          firstName: "Sammi",
-          lastName: "Himalayan",
-        }
-
-        setAdminUser(mockAdminUser)
-        const newToken = "dummy-admin-token-for-sammi"
-        setToken(newToken)
-
-        // Store in sessionStorage instead of localStorage
-        sessionStorage.setItem("adminUser", JSON.stringify(mockAdminUser))
-        sessionStorage.setItem("adminToken", newToken)
-
-        return true
-      } else {
-        return false
-      }
-    } catch (error) {
-      console.error("Admin login error:", error)
-      return false
+      setAdminUser(body.data.user)
+      setToken(body.token)
+      sessionStorage.setItem(USER_KEY, JSON.stringify(body.data.user))
+      sessionStorage.setItem(TOKEN_KEY, body.token)
+      return null
+    } catch {
+      return "Could not reach the server. Check your connection and try again."
     } finally {
       setIsLoading(false)
     }
   }
 
-  const logout = () => {
-    setAdminUser(null)
-    setToken(null)
-    // Remove from sessionStorage
-    sessionStorage.removeItem("adminUser")
-    sessionStorage.removeItem("adminToken")
-    navigate("/admin/login")
-  }
+  const hasPermission = () => true
 
-  const value = {
-    adminUser,
-    login,
-    logout,
-    isLoading,
-    isAuthLoading, // Export the new loading state
-    hasPermission,
-    token,
-  }
-
-  return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>
+  return (
+    <AdminAuthContext.Provider value={{ adminUser, login, logout, isLoading, isAuthLoading, hasPermission, token }}>
+      {children}
+    </AdminAuthContext.Provider>
+  )
 }
 
 export default AdminAuthProvider

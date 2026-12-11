@@ -66,7 +66,7 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen pt-24 bg-gray-50">
       <SEOHelmet
-        title="Sign In | OMSound Nepal"
+        title="Sign In | Trinity Waterproofing"
         description="Sign in to your account to access your cart and complete your purchase" keywords={""}      />
 
       <div className="container mx-auto px-4 py-8 max-w-md">

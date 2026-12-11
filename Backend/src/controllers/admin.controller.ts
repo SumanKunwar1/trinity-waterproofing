@@ -1,49 +1,149 @@
 // controllers/admin.controller.ts
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { Admin, IAdmin } from '../models/admin.model';
+import { Product } from '../models/product.model';
 import { generateToken } from '../utils/jwt.utils';
 import { AppError } from '../utils/error.utils';
 import { asyncHandler } from '../utils/asyncHandler.utils';
 
+const toAdminResponse = (admin: IAdmin) => ({
+  _id: admin._id.toString(),
+  username: admin.username,
+  fullName: admin.fullName || admin.username,
+  email: admin.email,
+  role: admin.role,
+  status: admin.status,
+  createdAt: admin.createdAt,
+});
+
+// POST /api/admin/login  body: { username | email, password }. "username" may hold either.
 export const adminLogin = asyncHandler(async (req: Request, res: Response) => {
-  const { username, password } = req.body;
+  const login = String(req.body.email || req.body.username || '').trim();
+  const password = String(req.body.password || '');
 
-  // 1. Check if username and password exist
-  if (!username || !password) {
-    throw new AppError('Please provide username and password', 400, 'BAD_REQUEST');
+  if (!login || !password) {
+    throw new AppError('Please provide your email and password', 400, 'BAD_REQUEST');
   }
 
-  // 2. Check if admin exists and password is correct
-  const admin = await Admin.findOne({ username }).select('+password') as IAdmin | null;
-  
+  const admin = (await Admin.findOne({
+    $or: [{ email: login.toLowerCase() }, { username: login }],
+  }).select('+password')) as IAdmin | null;
+
   if (!admin || !(await admin.correctPassword(password, admin.password))) {
-    throw new AppError('Incorrect username or password', 401, 'UNAUTHORIZED');
+    throw new AppError('Incorrect email or password', 401, 'UNAUTHORIZED');
   }
 
-  // 3. Check if admin is active
   if (admin.status !== 'active') {
     throw new AppError('Your account is not active', 403, 'FORBIDDEN');
   }
 
-  // 4. If everything ok, send token to client
   const token = generateToken({ userId: admin._id.toString() });
-
-  // Create response object without password
-  const adminResponse = {
-    _id: admin._id.toString(), // Explicitly convert to string
-    username: admin.username,
-    email: admin.email,
-    role: admin.role,
-    status: admin.status,
-    createdAt: admin.createdAt
-  };
 
   res.status(200).json({
     status: 'success',
     token,
+    data: { user: toAdminResponse(admin) },
+  });
+});
+
+// GET /api/admin/me: validates a stored session and returns the current admin.
+export const getCurrentAdmin = asyncHandler(async (req: Request, res: Response) => {
+  const admin = (await Admin.findById(req.user?.userId)) as IAdmin | null;
+  if (!admin) throw new AppError('Admin not found', 404, 'NOT_FOUND');
+  res.status(200).json({ status: 'success', data: { user: toAdminResponse(admin) } });
+});
+
+type AnyDoc = Record<string, any>;
+
+// Orders in the database come in two shapes (current and an older import), so read both.
+const orderTotal = (o: AnyDoc): number => Number(o.totalAmount ?? o.subtotal ?? 0) || 0;
+const isCancelled = (o: AnyDoc) => String(o.status || '').toLowerCase().includes('cancel');
+
+// GET /api/admin/stats: real figures for the dashboard, straight from the database.
+export const getDashboardStats = asyncHandler(async (_req: Request, res: Response) => {
+  const db = mongoose.connection.db;
+  if (!db) throw new AppError('Database not connected', 503, 'DB_UNAVAILABLE');
+
+  const ordersCol = db.collection('orders');
+  const usersCol = db.collection('users');
+
+  const [
+    totalProducts,
+    inStock,
+    featured,
+    byCategory,
+    recentProducts,
+    totalUsers,
+    allOrders,
+    totalReviews,
+  ] = await Promise.all([
+    Product.countDocuments(),
+    Product.countDocuments({ inStock: true }),
+    Product.countDocuments({ featured: true }),
+    Product.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 }, value: { $sum: '$price' } } },
+      { $sort: { count: -1 } },
+    ]),
+    Product.find().sort({ createdAt: -1 }).limit(5).select('id name price images category inStock createdAt'),
+    usersCol.countDocuments(),
+    ordersCol.find({}).sort({ createdAt: -1 }).toArray(),
+    db.collection('reviews').countDocuments(),
+  ]);
+
+  const activeOrders = allOrders.filter((o) => !isCancelled(o));
+  const revenue = activeOrders.reduce((sum, o) => sum + orderTotal(o), 0);
+
+  const statusCounts: Record<string, number> = {};
+  for (const o of allOrders) {
+    const status = String(o.status || 'unknown');
+    statusCounts[status] = (statusCounts[status] || 0) + 1;
+  }
+
+  // Resolve customer names for the latest orders.
+  const recent = allOrders.slice(0, 5);
+  const userIds = recent.map((o) => o.userId).filter(Boolean);
+  const users = userIds.length
+    ? await usersCol.find({ _id: { $in: userIds } }, { projection: { fullName: 1, name: 1, email: 1 } }).toArray()
+    : [];
+  const userName = new Map(users.map((u) => [String(u._id), u.fullName || u.name || u.email || 'Customer']));
+
+  const recentOrders = recent.map((o) => {
+    const addr = o.shippingAddress || {};
+    const shipName = [addr.firstName, addr.lastName].filter(Boolean).join(' ');
+    return {
+      _id: String(o._id),
+      customer: shipName || userName.get(String(o.userId)) || 'Customer',
+      amount: orderTotal(o),
+      status: String(o.status || 'unknown'),
+      itemCount: (o.items || o.products || []).reduce((n: number, i: AnyDoc) => n + (Number(i.quantity) || 1), 0),
+      date: o.createdAt || o.orderDate,
+    };
+  });
+
+  res.status(200).json({
+    status: 'success',
     data: {
-      user: adminResponse
-    }
+      products: {
+        total: totalProducts,
+        inStock,
+        outOfStock: totalProducts - inStock,
+        featured,
+        byCategory: byCategory.map((c) => ({ category: c._id || 'Uncategorised', count: c.count, value: c.value })),
+        recent: recentProducts,
+      },
+      orders: {
+        total: allOrders.length,
+        active: activeOrders.length,
+        cancelled: allOrders.length - activeOrders.length,
+        revenue,
+        statusCounts,
+        recent: recentOrders,
+      },
+      users: { total: totalUsers },
+      reviews: { total: totalReviews },
+      generatedAt: new Date().toISOString(),
+    },
   });
 });
 

@@ -15,25 +15,25 @@ const SupportCenterPage = () => {
       title: "Order Tracking & Status",
       description: "Find out where your order is and its current delivery status.",
       icon: Truck,
-      link: "/shipping-policy#tracking-orders",
+      link: "/shipping",
     },
     {
       title: "Returns & Refunds",
       description: "Information on how to return a product and our refund policy.",
       icon: Package,
-      link: "/returns-policy", // Placeholder link
+      link: "/shipping"
     },
     {
       title: "Product Care & Maintenance",
-      description: "Guides on how to care for your singing bowls and accessories.",
+      description: "How to prepare surfaces, apply, cure and maintain our products.",
       icon: BookOpen,
       link: "/care-guide",
     },
     {
-      title: "Sound Healing Benefits",
-      description: "Learn more about the therapeutic advantages of sound healing.",
+      title: "Choosing the Right Product",
+      description: "Not sure which product fits your roof, bathroom or basement? Browse by application.",
       icon: Lightbulb,
-      link: "/sound-healing",
+      link: "/shop",
     },
   ]
 
@@ -49,21 +49,21 @@ const SupportCenterPage = () => {
       title: "Email Support",
       description: "Send us an email and we'll get back to you within 24 hours.",
       icon: Mail,
-      action: () => (window.location.href = "mailto:support@omsoundnepal.com"),
+      action: () => (window.location.href = "mailto:info@trinitywaterproofing.com.np"),
       color: "from-blue-500 to-cyan-500",
     },
     {
       title: "Call Us",
       description: "Speak directly with a support representative.",
       icon: Phone,
-      action: () => alert("Call us at +977 1234 5678"), // Placeholder for phone call
+      action: () => (window.location.href = "tel:+9779851042257"),
       color: "from-purple-500 to-pink-500",
     },
   ]
 
   const defaultSEO = {
-    title: "Support Center - How Can We Help? | OMSound Nepal",
-    description: "Find answers to your questions and get support for your OMSound Nepal products and services.",
+    title: "Support Center - How Can We Help? | Trinity Waterproofing",
+    description: "Find answers to your questions and get support for your Trinity Waterproofing products and services.",
     keywords: ["support", "help center", "customer service", "troubleshooting"],
     ogImage: "/images/support-hero.jpg",
   }
@@ -79,7 +79,7 @@ const SupportCenterPage = () => {
         image={currentSEO.ogImage}
         type="website"
         structuredData={seoData?.structuredData}
-        url="https://omsoundnepal.com/support-center"
+        url="https://www.trinitywaterproofing.com.np/support-center"
       />
 
       {/* Hero Section */}

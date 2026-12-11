@@ -5,6 +5,7 @@ import bcrypt from 'bcrypt';
 export interface IAdmin extends Document {
   _id: mongoose.Types.ObjectId;
   username: string;
+  fullName: string;
   email: string;
   password: string;
   role: 'admin' | 'sub-admin';
@@ -16,8 +17,9 @@ export interface IAdmin extends Document {
 
 const adminSchema = new Schema<IAdmin>(
   {
-    username: { type: String, required: true, unique: true },
-    email: { type: String, required: true, unique: true },
+    username: { type: String, required: true, unique: true, trim: true },
+    fullName: { type: String, default: '', trim: true },
+    email: { type: String, required: true, unique: true, trim: true, lowercase: true },
     password: { type: String, required: true, select: false },
     role: { type: String, enum: ['admin', 'sub-admin'], default: 'admin' },
     status: { type: String, enum: ['active', 'inactive'], default: 'active' }

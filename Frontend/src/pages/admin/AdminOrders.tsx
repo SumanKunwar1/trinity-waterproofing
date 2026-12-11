@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { formatPrice } from "../../services/product.service"
 import { Edit, Truck, Package, CheckCircle, XCircle, AlertCircle } from "lucide-react"
 import axios from "axios"
 
@@ -297,7 +298,7 @@ const AdminOrders = () => {
                           <p className="text-sm text-gray-500">{order.shippingAddress.email}</p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-gray-900">${order.totalAmount.toFixed(2)}</p>
+                          <p className="font-semibold text-gray-900">{formatPrice(order.totalAmount)}</p>
                           <p className="text-sm text-gray-500">{new Date(order.orderDate).toLocaleDateString()}</p>
                         </div>
                       </div>
@@ -522,20 +523,20 @@ const AdminOrders = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span>Subtotal:</span>
-                      <span>${selectedOrder.subtotal.toFixed(2)}</span>
+                      <span>{formatPrice(selectedOrder.subtotal)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Delivery:</span>
-                      <span>${selectedOrder.deliveryCharge.toFixed(2)}</span>
+                      <span>{formatPrice(selectedOrder.deliveryCharge)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span>Tax:</span>
-                      <span>${selectedOrder.tax.toFixed(2)}</span>
+                      <span>{formatPrice(selectedOrder.tax)}</span>
                     </div>
                     <div className="border-t border-gray-200 pt-2">
                       <div className="flex justify-between font-semibold">
                         <span>Total:</span>
-                        <span>${selectedOrder.totalAmount.toFixed(2)}</span>
+                        <span>{formatPrice(selectedOrder.totalAmount)}</span>
                       </div>
                     </div>
                   </div>

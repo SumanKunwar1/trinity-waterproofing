@@ -64,7 +64,7 @@ const StorySection = () => {
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent to-ivory/10 z-10"></div>
                   <img
                     src="https://res.cloudinary.com/dihev9qxc/image/upload/v1767255187/a-cinematic-wide-angle-photograph-of-a-s_OGYDdWv1TVavm8RZbvV-Ag_CQNhXncoS-6h1RDWCqwemw_widjot.jpg"
-                    alt="Artisan crafting a singing bowl"
+                    alt="Trinity Waterproofing team at work"
                     className="w-full h-full object-cover object-center"
                   />
                 </div>

@@ -59,24 +59,24 @@ const AdminSettings = () => {
   const [activeTab, setActiveTab] = useState<keyof Settings>('general');
   const [settings, setSettings] = useState<Settings>({
     general: {
-      siteName: 'OMSound Nepal',
-      siteDescription: 'Authentic Himalayan Singing Bowls for Sound Healing and Meditation',
-      siteUrl: 'https://omsoundnepal.com',
+      siteName: 'Trinity Waterproofing',
+      siteDescription: 'Waterproofing products and solutions in Nepal',
+      siteUrl: 'https://www.trinitywaterproofing.com.np',
       logo: '/logo.png',
       favicon: '/favicon.ico',
       timezone: 'Asia/Kathmandu',
       language: 'en'
     },
     contact: {
-      email: 'info@omsoundnepal.com',
-      phone: '+977 1234 5678',
-      address: 'Sanepa, Lalitpur, Kathmandu Valley, Nepal',
+      email: 'info@trinitywaterproofing.com.np',
+      phone: '+977 985-1042257',
+      address: 'Maharajgunj, Kathmandu, Nepal',
       businessHours: 'Monday-Friday: 10am-6pm NPT',
       socialMedia: {
-        facebook: 'https://facebook.com/omsoundnepal',
-        instagram: 'https://instagram.com/omsoundnepal',
-        youtube: 'https://youtube.com/omsoundnepal',
-        pinterest: 'https://pinterest.com/omsoundnepal'
+        facebook: '',
+        instagram: '',
+        youtube: '',
+        pinterest: ''
       }
     },
     ecommerce: {
@@ -91,13 +91,13 @@ const AdminSettings = () => {
       smtpPort: 587,
       smtpUsername: '',
       smtpPassword: '',
-      fromEmail: 'noreply@omsoundnepal.com',
-      fromName: 'OMSound Nepal'
+      fromEmail: 'info@trinitywaterproofing.com.np',
+      fromName: 'Trinity Waterproofing'
     },
     seo: {
-      metaTitle: 'OMSound Nepal - Authentic Himalayan Singing Bowls',
-      metaDescription: 'Discover authentic handcrafted Himalayan singing bowls from Nepal. Premium quality sound healing instruments for meditation, therapy, and wellness.',
-      metaKeywords: 'singing bowls, himalayan singing bowls, sound healing, meditation, nepal',
+      metaTitle: 'Trinity Waterproofing - Waterproofing Products & Solutions in Nepal',
+      metaDescription: 'Membranes, waterproof coatings, SBR latex, admixtures and repair products from Trinity Waterproofing, Nepal.',
+      metaKeywords: 'waterproofing, waterproofing products, membrane, SBR latex, Nepal',
       googleAnalytics: '',
       googleTagManager: '',
       facebookPixel: ''

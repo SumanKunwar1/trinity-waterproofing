@@ -1,52 +1,168 @@
 import type { Request, Response } from "express"
-import { Product } from "../models/product.model"
+import type { FilterQuery, SortOrder } from "mongoose"
+import { Product, type IProduct } from "../models/product.model"
 import { uploadToCloudinary, uploadImages } from "../utils/cloudinary"
-import type { Express } from "express"
 
-interface ProductRequestBody {
-  id: string
-  name: string
-  price: string | number
-  coverage: string
-  type: string
-  application: string
-  waterproofingRating: string
-  durationYears: string | number
-  brand: string
-  category: string
-  description: string
-  details: string | string[]
-  applicationInstructions: string | string[]
-  inStock: string | boolean
-  rating: string | number
-  reviewCount: string | number
-  seoTitle?: string
-  seoDescription?: string
-  seoKeywords?: string
-  video?: string
-  audio?: string
-  existingImages?: string | string[]
+type UploadedFiles = { images?: Express.Multer.File[]; video?: Express.Multer.File[] } | undefined
+
+const SORTS: Record<string, Record<string, SortOrder>> = {
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  "price-asc": { price: 1 },
+  "price-desc": { price: -1 },
+  "name-asc": { name: 1 },
+  "name-desc": { name: -1 },
+  featured: { featured: -1, createdAt: -1 },
 }
 
+const MAX_LIMIT = 100
+
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : "Unknown error occurred")
+
+/** Reads a query value that may be repeated (?type=a&type=b) or comma separated (?type=a,b). */
+const queryList = (value: unknown): string[] => {
+  const raw = Array.isArray(value) ? value : value === undefined ? [] : [value]
+  return raw
+    .flatMap((v) => String(v).split(","))
+    .map((v) => v.trim())
+    .filter(Boolean)
+}
+
+/** Builds the Mongo filter shared by the public shop and the admin list. */
+const buildFilter = (query: Request["query"]): FilterQuery<IProduct> => {
+  const filter: FilterQuery<IProduct> = {}
+  const and: FilterQuery<IProduct>[] = []
+
+  const search = typeof query.search === "string" ? query.search.trim() : ""
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), "i")
+    and.push({ $or: [{ name: rx }, { description: rx }, { category: rx }, { type: rx }, { brand: rx }, { id: rx }] })
+  }
+
+  const categories = queryList(query.category)
+  if (categories.length) filter.category = { $in: categories }
+
+  const types = queryList(query.type)
+  if (types.length) filter.type = { $in: types }
+
+  const brands = queryList(query.brand)
+  if (brands.length) filter.brand = { $in: brands }
+
+  // Application is stored as "Roof, Basement" so match any selected area inside the list.
+  const applications = queryList(query.application)
+  if (applications.length) {
+    and.push({ $or: applications.map((a) => ({ application: new RegExp(`(^|,\\s*)${escapeRegex(a)}(\\s*,|$)`, "i") })) })
+  }
+
+  if (query.inStock === "true") filter.inStock = true
+  if (query.inStock === "false") filter.inStock = false
+  if (query.featured === "true") filter.featured = true
+
+  const minPrice = Number(query.minPrice)
+  const maxPrice = Number(query.maxPrice)
+  if (query.minPrice !== undefined && !Number.isNaN(minPrice)) filter.price = { ...filter.price, $gte: minPrice }
+  if (query.maxPrice !== undefined && !Number.isNaN(maxPrice)) filter.price = { ...filter.price, $lte: maxPrice }
+
+  if (and.length) filter.$and = and
+  return filter
+}
+
+/**
+ * GET /products and GET /products/shop
+ * With ?page= the response is { products, pagination }. Without it, a plain array (kept for older callers).
+ */
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 })
-    res.json(products)
+    const filter = buildFilter(req.query)
+    const sort = SORTS[String(req.query.sort)] || SORTS.newest
+
+    if (req.query.page === undefined) {
+      res.json(await Product.find(filter).sort(sort))
+      return
+    }
+
+    const limit = Math.min(Math.max(Number.parseInt(String(req.query.limit)) || 12, 1), MAX_LIMIT)
+    const total = await Product.countDocuments(filter)
+    const totalPages = Math.max(Math.ceil(total / limit), 1)
+    const page = Math.min(Math.max(Number.parseInt(String(req.query.page)) || 1, 1), totalPages)
+
+    const products = await Product.find(filter)
+      .sort({ ...sort, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+
+    res.json({
+      products,
+      pagination: { page, limit, total, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
+    })
   } catch (error: unknown) {
     console.error("Error fetching products:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
-    res.status(500).json({ message: "Error fetching products", error: errorMessage })
+    res.status(500).json({ message: "Error fetching products", error: errorMessage(error) })
   }
 }
 
-export const getProductById = async (req: Request, res: Response): Promise<void> => {
+/** GET /products/filters: the values that actually exist in the catalogue, for filter dropdowns. */
+export const getProductFilters = async (_req: Request, res: Response): Promise<void> => {
   try {
-    let product = await Product.findById(req.params.id).catch(() => null)
+    const [categories, types, brands, applicationValues, priceStats, counts] = await Promise.all([
+      Product.distinct("category"),
+      Product.distinct("type"),
+      Product.distinct("brand"),
+      Product.distinct("application"),
+      Product.aggregate([{ $group: { _id: null, min: { $min: "$price" }, max: { $max: "$price" } } }]),
+      Product.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]),
+    ])
 
-    if (!product) {
-      product = await Product.findOne({ id: req.params.id })
+    const applications = [
+      ...new Set(
+        (applicationValues as string[]).flatMap((v) => (v || "").split(",")).map((v) => v.trim()).filter(Boolean),
+      ),
+    ].sort()
+
+    const clean = (values: unknown[]) => (values as string[]).filter((v) => v && v.trim()).sort()
+
+    res.json({
+      categories: clean(categories),
+      types: clean(types),
+      brands: clean(brands),
+      applications,
+      categoryCounts: Object.fromEntries(counts.map((c: { _id: string; count: number }) => [c._id, c.count])),
+      priceRange: { min: priceStats[0]?.min ?? 0, max: priceStats[0]?.max ?? 0 },
+    })
+  } catch (error: unknown) {
+    console.error("Error fetching product filters:", error)
+    res.status(500).json({ message: "Error fetching product filters", error: errorMessage(error) })
+  }
+}
+
+/** GET /products/featured?limit=8: featured products first, topped up with the newest in-stock ones. */
+export const getFeaturedProducts = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const limit = Math.min(Math.max(Number.parseInt(String(req.query.limit)) || 8, 1), 24)
+    const featured = await Product.find({ featured: true, inStock: true }).sort({ updatedAt: -1 }).limit(limit)
+
+    if (featured.length < limit) {
+      const extra = await Product.find({ inStock: true, _id: { $nin: featured.map((p) => p._id) } })
+        .sort({ createdAt: -1 })
+        .limit(limit - featured.length)
+      featured.push(...extra)
     }
 
+    res.json(featured)
+  } catch (error: unknown) {
+    console.error("Error fetching featured products:", error)
+    res.status(500).json({ message: "Error fetching featured products", error: errorMessage(error) })
+  }
+}
+
+const findByAnyId = async (id: string) =>
+  (await Product.findById(id).catch(() => null)) || (await Product.findOne({ id }))
+
+export const getProductById = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const product = await findByAnyId(req.params.id)
     if (!product) {
       res.status(404).json({ message: "Product not found" })
       return
@@ -54,377 +170,217 @@ export const getProductById = async (req: Request, res: Response): Promise<void>
     res.json(product)
   } catch (error: unknown) {
     console.error("Error fetching product:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
-    res.status(500).json({ message: "Error fetching product", error: errorMessage })
+    res.status(500).json({ message: "Error fetching product", error: errorMessage(error) })
   }
 }
 
-export const getProductsForShop = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const products = await Product.find({ inStock: true }).sort({ createdAt: -1 })
-    res.json(products)
-  } catch (error: unknown) {
-    console.error("Error fetching products for shop:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
-    res.status(500).json({ message: "Error fetching products", error: errorMessage })
-  }
+// ---------- create / update ----------
+
+const toList = (value: unknown): string[] => {
+  const raw = Array.isArray(value) ? value : typeof value === "string" ? [value] : []
+  return raw.map((v) => String(v).trim()).filter(Boolean)
 }
 
-export const createProduct = async (req: Request<{}, {}, ProductRequestBody>, res: Response): Promise<void> => {
+const str = (value: unknown) => (typeof value === "string" ? value.trim() : "")
+
+const toBool = (value: unknown, fallback: boolean) =>
+  value === undefined ? fallback : value === true || value === "true" || value === "on"
+
+/** Turns the multipart body into product fields and returns validation errors, if any. */
+const parseBody = (body: Record<string, unknown>) => {
+  const errors: Record<string, string> = {}
+
+  const name = str(body.name)
+  const category = str(body.category)
+  const type = str(body.type)
+  const description = str(body.description)
+  const price = Number(body.price)
+  const durationRaw = str(body.durationYears)
+  const durationYears = durationRaw === "" ? 0 : Number(durationRaw)
+
+  if (!name) errors.name = "Product name is required"
+  if (!category) errors.category = "Category is required"
+  if (!type) errors.type = "Product type is required"
+  if (description.length < 20) errors.description = "Description must be at least 20 characters"
+  if (body.price === undefined || body.price === "" || Number.isNaN(price) || price <= 0)
+    errors.price = "Price must be a positive number"
+  if (Number.isNaN(durationYears) || durationYears < 0) errors.durationYears = "Durability must be 0 or more years"
+
+  const data = {
+    name,
+    price,
+    brand: str(body.brand) || "Trinity",
+    category,
+    type,
+    packSize: str(body.packSize),
+    coverage: str(body.coverage),
+    application: toList(body.application).join(", "),
+    waterproofingRating: str(body.waterproofingRating),
+    durationYears,
+    description,
+    details: toList(body.details),
+    applicationInstructions: toList(body.applicationInstructions),
+    inStock: toBool(body.inStock, true),
+    featured: toBool(body.featured, false),
+    seoTitle: str(body.seoTitle),
+    seoDescription: str(body.seoDescription),
+    seoKeywords: str(body.seoKeywords),
+  }
+
+  return { data, errors }
+}
+
+const uploadMedia = async (files: UploadedFiles) => {
+  const images = files?.images?.length ? await uploadImages(files.images, "products") : []
+  const video = files?.video?.length ? await uploadToCloudinary(files.video[0].buffer, "products/videos") : ""
+  return { images, video }
+}
+
+/**
+ * Applies the order chosen in the form. imageOrder is a JSON array of kept URLs and "new:<n>" markers
+ * for the n-th uploaded file. Unknown entries are ignored and anything left over is appended.
+ */
+const orderImages = (rawOrder: unknown, kept: string[], uploaded: string[]): string[] => {
+  let order: unknown
   try {
-    console.log("=== CREATE PRODUCT START ===")
-    console.log("Request body:", req.body)
-    console.log("Files:", {
-      images: (req.files as any)?.images?.length || 0,
-      video: (req.files as any)?.video?.length || 0,
+    order = typeof rawOrder === "string" ? JSON.parse(rawOrder) : undefined
+  } catch {
+    order = undefined
+  }
+  if (!Array.isArray(order)) return [...kept, ...uploaded]
+
+  const result: string[] = []
+  for (const entry of order) {
+    if (typeof entry !== "string") continue
+    const match = /^new:(\d+)$/.exec(entry)
+    const url = match ? uploaded[Number(match[1])] : kept.includes(entry) ? entry : undefined
+    if (url && !result.includes(url)) result.push(url)
+  }
+  for (const url of [...kept, ...uploaded]) if (!result.includes(url)) result.push(url)
+  return result
+}
+
+const makeProductId = () => `TW-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+
+export const createProduct = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { data, errors } = parseBody(req.body || {})
+    const files = req.files as UploadedFiles
+
+    if (!files?.images?.length) errors.images = "At least one product image is required"
+    if (Object.keys(errors).length) {
+      res.status(400).json({ message: "Please fix the highlighted fields", errors })
+      return
+    }
+
+    const id = str(req.body.id) || makeProductId()
+    if (await Product.exists({ id })) {
+      res.status(409).json({ message: "A product with this ID already exists", errors: { id: "Already in use" } })
+      return
+    }
+
+    let media
+    try {
+      media = await uploadMedia(files)
+    } catch (uploadError: unknown) {
+      console.error("Media upload failed:", uploadError)
+      res.status(400).json({ message: "Failed to upload media", error: errorMessage(uploadError) })
+      return
+    }
+
+    const product = await Product.create({
+      ...data,
+      id,
+      images: orderImages(req.body.imageOrder, [], media.images),
+      video: media.video || str(req.body.videoUrl),
     })
 
-    const productData = req.body
-
-    // Validate request body
-    if (!productData || Object.keys(productData).length === 0) {
-      console.error("Empty request body received")
-      res.status(400).json({
-        message: "Request body is empty. Make sure you're sending form data correctly.",
-      })
-      return
-    }
-
-    // Validate required fields
-    const requiredFields: (keyof ProductRequestBody)[] = [
-      "id",
-      "name",
-      "price",
-      "coverage",
-      "type",
-      "application",
-      "waterproofingRating",
-      "durationYears",
-      "category",
-      "description",
-    ]
-
-    const missingFields: string[] = []
-
-    for (const field of requiredFields) {
-      if (!productData[field]) {
-        missingFields.push(field)
-      }
-    }
-
-    if (missingFields.length > 0) {
-      console.error("Missing required fields:", missingFields)
-      res.status(400).json({
-        message: "Validation failed",
-        missingFields,
-        receivedFields: Object.keys(productData),
-      })
-      return
-    }
-
-    // Properly type the files
-    const files = req.files as {
-      images?: Express.Multer.File[]
-      video?: Express.Multer.File[]
-    } | undefined
-
-    // Validate images
-    if (!files || !files.images || files.images.length === 0) {
-      console.error("No images provided in request")
-      res.status(400).json({
-        message: "At least one image is required",
-        details: "Please upload at least one product image",
-      })
-      return
-    }
-
-    let imageUrls: string[] = []
-    let videoUrl = ""
-
-    try {
-      // Upload images
-      if (files.images && files.images.length > 0) {
-        try {
-          console.log("Uploading", files.images.length, "image(s) to Cloudinary...")
-          imageUrls = await uploadImages(files.images, "products")
-          console.log("Images uploaded successfully:", imageUrls.length, "images")
-        } catch (uploadError: unknown) {
-          console.error("Image upload to Cloudinary failed:", uploadError)
-          const errorMessage =
-            uploadError instanceof Error
-              ? uploadError.message
-              : "Failed to process images. Please ensure files are valid images (JPG, PNG, etc.)"
-          res.status(400).json({
-            message: "Failed to upload images",
-            error: errorMessage,
-            hint: "Make sure files are valid images (JPG, PNG, GIF, WebP)",
-          })
-          return
-        }
-      }
-
-      // Upload video if provided
-      if (files.video && files.video.length > 0) {
-        try {
-          console.log("Uploading video to Cloudinary...")
-          videoUrl = await uploadToCloudinary(files.video[0].buffer, "products/videos")
-          console.log("Video uploaded successfully")
-        } catch (uploadError: unknown) {
-          console.error("Video upload error:", uploadError)
-          const errorMessage = uploadError instanceof Error ? uploadError.message : "Video upload failed"
-          res.status(400).json({
-            message: "Failed to upload video",
-            error: errorMessage,
-          })
-          return
-        }
-      }
-    } catch (uploadError: unknown) {
-      console.error("Unexpected upload error:", uploadError)
-      res.status(500).json({
-        message: "Unexpected error during file upload",
-        error: uploadError instanceof Error ? uploadError.message : "Unknown error",
-      })
-      return
-    }
-
-    // Process arrays
-    const details = Array.isArray(productData.details)
-      ? productData.details.filter((detail: string) => detail && detail.trim() !== "")
-      : typeof productData.details === "string" && productData.details.trim() !== ""
-        ? [productData.details.trim()]
-        : []
-
-    const applicationInstructions = Array.isArray(productData.applicationInstructions)
-      ? productData.applicationInstructions.filter(
-          (instruction: string) => instruction && instruction.trim() !== "",
-        )
-      : typeof productData.applicationInstructions === "string" && productData.applicationInstructions.trim() !== ""
-        ? [productData.applicationInstructions.trim()]
-        : []
-
-    // Validate numeric fields
-    const price = typeof productData.price === "string" ? Number.parseFloat(productData.price) : productData.price
-    const durationYears =
-      typeof productData.durationYears === "string" ? Number.parseInt(productData.durationYears) : productData.durationYears
-
-    if (isNaN(price) || price <= 0) {
-      res.status(400).json({ message: "Price must be a valid positive number" })
-      return
-    }
-
-    if (isNaN(durationYears) || durationYears <= 0) {
-      res.status(400).json({ message: "Duration must be a valid positive number" })
-      return
-    }
-
-    // Create product
-    const newProductData = {
-      id: productData.id.trim(),
-      name: productData.name.trim(),
-      price,
-      coverage: productData.coverage.trim(),
-      type: productData.type.trim(),
-      application: productData.application.trim(),
-      waterproofingRating: productData.waterproofingRating.trim(),
-      durationYears,
-      brand: (productData.brand || "Trinity Waterproofing").trim(),
-      category: productData.category.trim(),
-      images: imageUrls,
-      video: videoUrl || (productData.video ? productData.video.trim() : ""),
-      audio: productData.audio ? productData.audio.trim() : "",
-      description: productData.description.trim(),
-      details,
-      applicationInstructions,
-      inStock: productData.inStock === "true" || productData.inStock === true,
-      rating:
-        typeof productData.rating === "string" ? Number.parseFloat(productData.rating) || 0 : productData.rating || 0,
-      reviewCount:
-        typeof productData.reviewCount === "string" ? Number.parseInt(productData.reviewCount) || 0 : productData.reviewCount || 0,
-      seoTitle: productData.seoTitle ? productData.seoTitle.trim() : "",
-      seoDescription: productData.seoDescription ? productData.seoDescription.trim() : "",
-      seoKeywords: productData.seoKeywords ? productData.seoKeywords.trim() : "",
-    }
-
-    console.log("Creating product with:", { ...newProductData, images: `${imageUrls.length} images` })
-
-    const product = new Product(newProductData)
-    await product.save()
-
-    console.log("Product created successfully:", product._id)
-    console.log("=== CREATE PRODUCT END ===")
     res.status(201).json(product)
   } catch (error: unknown) {
     console.error("Error creating product:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
-    res.status(400).json({
-      message: "Error creating product",
-      error: errorMessage,
-    })
+    res.status(400).json({ message: "Error creating product", error: errorMessage(error) })
   }
 }
 
-export const updateProduct = async (
-  req: Request<{ id: string }, {}, ProductRequestBody>,
-  res: Response,
-): Promise<void> => {
+export const updateProduct = async (req: Request, res: Response): Promise<void> => {
   try {
-    const productData = req.body
-    const files = req.files as {
-      images?: Express.Multer.File[]
-      video?: Express.Multer.File[]
-    } | undefined
-
-    console.log("Updating product:", req.params.id)
-
-    // Find existing product
-    let existingProduct = await Product.findById(req.params.id).catch(() => null)
-
-    if (!existingProduct) {
-      existingProduct = await Product.findOne({ id: req.params.id })
-    }
-
-    if (!existingProduct) {
+    const existing = await findByAnyId(req.params.id)
+    if (!existing) {
       res.status(404).json({ message: "Product not found" })
       return
     }
 
-    // Handle file uploads
-    let imageUrls: string[] = []
-    let videoUrl = ""
+    const { data, errors } = parseBody(req.body || {})
+    const files = req.files as UploadedFiles
+    const keptImages = toList(req.body.existingImages)
 
-    // Handle existing images
-    if (productData.existingImages) {
-      const existingImages = Array.isArray(productData.existingImages)
-        ? productData.existingImages
-        : [productData.existingImages]
-      imageUrls = existingImages.filter((img: string) => img && img.trim() !== "")
-    }
-
-    // Handle new images
-    if (files) {
-      if (files.images && files.images.length > 0) {
-        try {
-          console.log("Uploading new images:", files.images.length)
-          const newImageUrls = await uploadImages(files.images, "products")
-          imageUrls = [...imageUrls, ...newImageUrls]
-          console.log("New images uploaded:", newImageUrls)
-        } catch (uploadError: unknown) {
-          const errorMessage = uploadError instanceof Error ? uploadError.message : "Image upload failed"
-          res.status(400).json({ message: "Failed to upload images", error: errorMessage })
-          return
-        }
-      }
-
-      if (files.video && files.video.length > 0) {
-        try {
-          console.log("Uploading new video:", files.video[0].originalname)
-          videoUrl = await uploadToCloudinary(files.video[0].buffer, "products/videos")
-          console.log("Video uploaded successfully")
-        } catch (uploadError: unknown) {
-          const errorMessage = uploadError instanceof Error ? uploadError.message : "Video upload failed"
-          res.status(400).json({ message: "Failed to upload video", error: errorMessage })
-          return
-        }
-      }
-    }
-
-    // Process arrays
-    const details = Array.isArray(productData.details)
-      ? productData.details.filter((detail: string) => detail.trim() !== "")
-      : typeof productData.details === "string"
-        ? [productData.details].filter((detail) => detail.trim() !== "")
-        : []
-
-    const applicationInstructions = Array.isArray(productData.applicationInstructions)
-      ? productData.applicationInstructions.filter((instruction: string) => instruction.trim() !== "")
-      : typeof productData.applicationInstructions === "string"
-        ? [productData.applicationInstructions].filter((instruction) => instruction.trim() !== "")
-        : []
-
-    // Update product data
-    const updateData = {
-      id: productData.id || existingProduct.id,
-      name: productData.name || existingProduct.name,
-      price:
-        typeof productData.price === "string"
-          ? Number.parseFloat(productData.price)
-          : productData.price || existingProduct.price,
-      coverage: productData.coverage || existingProduct.coverage,
-      type: productData.type || existingProduct.type,
-      application: productData.application || existingProduct.application,
-      waterproofingRating: productData.waterproofingRating || existingProduct.waterproofingRating,
-      durationYears:
-        typeof productData.durationYears === "string"
-          ? Number.parseInt(productData.durationYears)
-          : productData.durationYears || existingProduct.durationYears,
-      brand: productData.brand || existingProduct.brand,
-      category: productData.category || existingProduct.category,
-      images: imageUrls.length > 0 ? imageUrls : existingProduct.images,
-      video: videoUrl || productData.video || existingProduct.video,
-      audio: productData.audio !== undefined ? productData.audio : existingProduct.audio,
-      description: productData.description || existingProduct.description,
-      details: details.length > 0 ? details : existingProduct.details,
-      applicationInstructions:
-        applicationInstructions.length > 0 ? applicationInstructions : existingProduct.applicationInstructions,
-      inStock:
-        productData.inStock !== undefined
-          ? productData.inStock === "true" || productData.inStock === true
-          : existingProduct.inStock,
-      rating: productData.rating
-        ? typeof productData.rating === "string"
-          ? Number.parseFloat(productData.rating)
-          : productData.rating
-        : existingProduct.rating,
-      reviewCount: productData.reviewCount
-        ? typeof productData.reviewCount === "string"
-          ? Number.parseInt(productData.reviewCount)
-          : productData.reviewCount
-        : existingProduct.reviewCount,
-      seoTitle: productData.seoTitle !== undefined ? productData.seoTitle : existingProduct.seoTitle,
-      seoDescription:
-        productData.seoDescription !== undefined ? productData.seoDescription : existingProduct.seoDescription,
-      seoKeywords: productData.seoKeywords !== undefined ? productData.seoKeywords : existingProduct.seoKeywords,
-    }
-
-    console.log("Updating with data:", updateData)
-
-    const product = await Product.findByIdAndUpdate(existingProduct._id, updateData, {
-      new: true,
-      runValidators: true,
-    })
-
-    if (!product) {
-      res.status(404).json({ message: "Product not found" })
+    if (!keptImages.length && !files?.images?.length) errors.images = "At least one product image is required"
+    if (Object.keys(errors).length) {
+      res.status(400).json({ message: "Please fix the highlighted fields", errors })
       return
     }
 
-    console.log("Product updated successfully:", product)
+    let media
+    try {
+      media = await uploadMedia(files)
+    } catch (uploadError: unknown) {
+      console.error("Media upload failed:", uploadError)
+      res.status(400).json({ message: "Failed to upload media", error: errorMessage(uploadError) })
+      return
+    }
+
+    // removeVideo=true clears the video; a new upload replaces it; otherwise keep the current one.
+    const video = media.video || (toBool(req.body.removeVideo, false) ? "" : str(req.body.videoUrl) || existing.video)
+
+    const product = await Product.findByIdAndUpdate(
+      existing._id,
+      { ...data, images: orderImages(req.body.imageOrder, keptImages, media.images), video },
+      { new: true, runValidators: true },
+    )
+
     res.json(product)
   } catch (error: unknown) {
     console.error("Error updating product:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
-    res.status(400).json({ message: "Error updating product", error: errorMessage })
+    res.status(400).json({ message: "Error updating product", error: errorMessage(error) })
   }
 }
 
-export const deleteProduct = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
+/** PATCH /products/:id/status: quick toggles from the admin table ({ inStock?, featured? }). */
+export const updateProductStatus = async (req: Request, res: Response): Promise<void> => {
   try {
-    let product = await Product.findByIdAndDelete(req.params.id).catch(() => null)
-
-    if (!product) {
-      product = await Product.findOneAndDelete({ id: req.params.id })
+    const update: Partial<Pick<IProduct, "inStock" | "featured">> = {}
+    if (typeof req.body.inStock === "boolean") update.inStock = req.body.inStock
+    if (typeof req.body.featured === "boolean") update.featured = req.body.featured
+    if (!Object.keys(update).length) {
+      res.status(400).json({ message: "Nothing to update" })
+      return
     }
 
-    if (!product) {
+    const existing = await findByAnyId(req.params.id)
+    if (!existing) {
       res.status(404).json({ message: "Product not found" })
       return
     }
 
+    const product = await Product.findByIdAndUpdate(existing._id, update, { new: true })
+    res.json(product)
+  } catch (error: unknown) {
+    console.error("Error updating product status:", error)
+    res.status(400).json({ message: "Error updating product", error: errorMessage(error) })
+  }
+}
+
+export const deleteProduct = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const existing = await findByAnyId(req.params.id)
+    if (!existing) {
+      res.status(404).json({ message: "Product not found" })
+      return
+    }
+    await existing.deleteOne()
     res.json({ message: "Product deleted successfully" })
   } catch (error: unknown) {
     console.error("Error deleting product:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
-    res.status(500).json({ message: "Error deleting product", error: errorMessage })
+    res.status(500).json({ message: "Error deleting product", error: errorMessage(error) })
   }
 }

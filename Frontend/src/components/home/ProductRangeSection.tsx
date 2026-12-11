@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import { motion, useInView } from "framer-motion"
 
-const HealingSection = () => {
+const ProductRangeSection = () => {
   const sectionRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 })
 
@@ -194,5 +194,5 @@ const HealingSection = () => {
   )
 }
 
-export default HealingSection
+export default ProductRangeSection
 

@@ -18,11 +18,8 @@ const FeaturedProducts = () => {
       try {
         setIsLoading(true)
         setError(null)
-        const allProducts = await productService.getProductsForShop()
-        // Filter for in-stock products and take the first 16 (4 rows × 4 cols)
-        const inStockProducts = allProducts.filter((product) => product.inStock)
-        // Take up to 16 products for 4 rows of 4
-        setFeaturedProducts(inStockProducts.slice(0, 16))
+        // Products starred as "featured" in the admin come first, topped up with the newest in stock.
+        setFeaturedProducts(await productService.getFeatured(8))
       } catch (err) {
         console.error("Error fetching featured products:", err)
         setError("Failed to load featured products.")
@@ -100,7 +97,7 @@ const FeaturedProducts = () => {
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
             >
               {featuredProducts.map((product) => (
-                <motion.div key={product.id} variants={itemVariants} className="h-full">
+                <motion.div key={product._id || product.id} variants={itemVariants} className="h-full">
                   <ProductCard product={product} />
                 </motion.div>
               ))}

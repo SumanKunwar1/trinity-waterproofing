@@ -29,7 +29,7 @@ import FAQPage from "./pages/footer/Faq"
 import PressMediaPage from "./pages/footer/PressAndMedia"
 import PrivacyPolicyPage from "./pages/footer/PrivacyPolicy"
 import ShippingPolicyPage from "./pages/footer/ShippingPolicy"
-import SoundBowlCareGuidePage from "./pages/footer/SoundBowlCareGuide"
+import CareGuidePage from "./pages/footer/CareGuide"
 import SupportCenterPage from "./pages/footer/SupportCenter"
 
 // Admin Components
@@ -109,7 +109,7 @@ const App: React.FC = () => {
                               <Route path="/press" element={<PressMediaPage />} />
                               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                               <Route path="/shipping" element={<ShippingPolicyPage />} />
-                              <Route path="/care-guide" element={<SoundBowlCareGuidePage />} />
+                              <Route path="/care-guide" element={<CareGuidePage />} />
                               <Route path="/support" element={<SupportCenterPage />} />
                             </Routes>
                           </main>

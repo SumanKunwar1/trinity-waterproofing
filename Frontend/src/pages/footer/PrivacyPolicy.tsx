@@ -55,9 +55,9 @@ const PrivacyPolicyPage = () => {
   }
 
   const defaultSEO = {
-    title: "Privacy Policy | OMSound Nepal",
-    description: "Understand how OMSound Nepal collects, uses, and protects your personal information.",
-    keywords: ["privacy policy", "data protection", "OMSound Nepal privacy", "user data"],
+    title: "Privacy Policy | Trinity Waterproofing",
+    description: "Understand how Trinity Waterproofing collects, uses, and protects your personal information.",
+    keywords: ["privacy policy", "data protection", "Trinity Waterproofing privacy", "user data"],
     ogImage: "/images/privacy-hero.jpg",
   }
 
@@ -72,7 +72,7 @@ const PrivacyPolicyPage = () => {
         image={currentSEO.ogImage}
         type="website"
         structuredData={seoData?.structuredData}
-        url="https://omsoundnepal.com/privacy-policy"
+        url="https://www.trinitywaterproofing.com.np/privacy-policy"
       />
 
       {/* Hero Section */}
@@ -136,13 +136,13 @@ const PrivacyPolicyPage = () => {
           >
             <h2 className="text-4xl font-serif text-gold mb-6">1. Introduction</h2>
             <p>
-              Welcome to OMSound Nepal's Privacy Policy. We are committed to protecting your personal information and
+              Welcome to Trinity Waterproofing's Privacy Policy. We are committed to protecting your personal information and
               your right to privacy. If you have any questions or concerns about this privacy policy, or our practices
-              with regard to your personal information, please contact us at info@omsoundnepal.com.
+              with regard to your personal information, please contact us at info@trinitywaterproofing.com.np.
             </p>
             <p className="mt-4">
               This privacy policy applies to all information collected through our website (such as
-              https://omsoundnepal.com), and/or any related services, sales, marketing or events (we refer to them
+              https://www.trinitywaterproofing.com.np), and/or any related services, sales, marketing or events (we refer to them
               collectively in this privacy policy as the "Services").
             </p>
           </motion.section>
@@ -316,7 +316,7 @@ const PrivacyPolicyPage = () => {
             <h2 className="text-4xl font-serif text-gold mb-6">8. Third-Party Links</h2>
             <p>
               The Services may contain links to third-party websites or services that are not owned or controlled by
-              OMSound Nepal. We are not responsible for the privacy practices or the content of such third-party
+              Trinity Waterproofing. We are not responsible for the privacy practices or the content of such third-party
               websites or services. We encourage you to review the privacy policies of any third-party websites or
               services you visit.
             </p>
@@ -365,15 +365,15 @@ const PrivacyPolicyPage = () => {
           >
             <h2 className="text-4xl font-serif text-gold mb-6">11. Contact Us</h2>
             <p>
-              If you have questions or comments about this policy, you may email us at info@omsoundnepal.com or by post
+              If you have questions or comments about this policy, you may email us at info@trinitywaterproofing.com.np or by post
               to:
             </p>
             <address className="not-italic mt-4">
-              OMSound Nepal
+              Trinity Waterproofing
               <br />
-              Sanepa
+              Maharajgunj
               <br />
-              Lalitpur, Nepal
+              Kathmandu, Nepal
             </address>
           </motion.section>
         </div>

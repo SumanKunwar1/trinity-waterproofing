@@ -1,0 +1,12 @@
+# robots.txt for Trinity Waterproofing
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /login
+Disallow: /signup
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-confirmation/
+
+Sitemap: https://www.trinitywaterproofing.com.np/sitemap.xml

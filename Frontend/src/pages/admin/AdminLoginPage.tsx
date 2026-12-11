@@ -8,7 +8,7 @@ import { useAdminAuth } from "../../context/AdminAuthContext"
 
 const AdminLoginPage = () => {
   const [credentials, setCredentials] = useState({
-    username: "", // This will now be treated as email for login
+    username: "",
     password: "",
   })
   const [showPassword, setShowPassword] = useState(false)
@@ -23,11 +23,8 @@ const AdminLoginPage = () => {
     e.preventDefault()
     setError("")
 
-    // Use username field as email for login
-    const success = await login(credentials.username, credentials.password)
-    if (!success) {
-      setError("Invalid email or password") // Updated error message
-    }
+    const message = await login(credentials.username, credentials.password)
+    if (message) setError(message)
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,31 +42,36 @@ const AdminLoginPage = () => {
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-serif text-gold mb-2">Admin Portal</h1>
-            <p className="text-ivory/80">OMSound Nepal Administration</p>
+            <p className="text-ivory/80">Trinity Waterproofing Administration</p>
           </div>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
-            {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">{error}</div>}
+            {error && (
+              <div role="alert" className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                {error}
+              </div>
+            )}
 
-            {/* Email Field (formerly Username) */}
+            {/* Email or username */}
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-ivory mb-2">
-                Email
+                Email or username
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <User className="h-5 w-5 text-gold/60" />
                 </div>
                 <input
-                  type="email" // Changed type to email
+                  type="text"
+                  autoComplete="username"
                   id="username"
                   name="username"
                   value={credentials.username}
                   onChange={handleInputChange}
                   required
                   className="w-full pl-10 pr-4 py-3 bg-navy border border-gold/30 rounded-md text-ivory placeholder-ivory/50 focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent"
-                  placeholder="Enter your email" // Updated placeholder
+                  placeholder="you@trinitywaterproofing.com.np"
                 />
               </div>
             </div>
@@ -92,6 +94,7 @@ const AdminLoginPage = () => {
                   required
                   className="w-full pl-10 pr-12 py-3 bg-navy border border-gold/30 rounded-md text-ivory placeholder-ivory/50 focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent"
                   placeholder="Enter your password"
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
@@ -120,18 +123,6 @@ const AdminLoginPage = () => {
             </button>
           </form>
 
-          {/* Demo Credentials */}
-          <div className="mt-8 p-4 bg-navy/30 rounded-lg border border-gold/20">
-            <h3 className="text-sm font-medium text-gold mb-2">Admin Credentials:</h3>
-            <div className="text-xs text-ivory/70 space-y-1">
-              <p>
-                <strong>Email:</strong> sammihimalayan@gmail.com
-              </p>
-              <p>
-                <strong>Password:</strong> @m$@UnDNe:)
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -16,8 +16,18 @@ export const errorHandler = (
   res: Response, 
   next: NextFunction
 ): void => {
+  // Upload problems (file too large, wrong file type) are the client's to fix.
+  if (err.name === 'MulterError' || err.message === 'Error: Images and videos only!') {
+    const tooLarge = (err as Error & { code?: string }).code === 'LIMIT_FILE_SIZE';
+    res.status(400).json({
+      status: 'error',
+      message: tooLarge ? 'A file is too large. Images and videos must be under 10 MB each.' : err.message,
+    });
+    return;
+  }
+
   const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  
+
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       status: 'error',

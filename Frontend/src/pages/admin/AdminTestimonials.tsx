@@ -15,30 +15,7 @@ interface Testimonial {
   createdAt: string;
 }
 
-const mockTestimonials: Testimonial[] = [
-  {
-    id: '1',
-    name: 'Sarah Johnson',
-    profession: 'Wellness Center Director',
-    image: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg',
-    quote: 'The singing bowls from OMSound Nepal have transformed our therapy sessions. Clients report deeper relaxation and more profound results.',
-    rating: 5,
-    isActive: true,
-    sortOrder: 1,
-    createdAt: '2024-01-15'
-  },
-  {
-    id: '2',
-    name: 'Michael Chen',
-    profession: 'Sound Therapist',
-    image: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg',
-    quote: 'As someone who uses singing bowls daily in my practice, I can attest that OMSound\'s quality is exceptional.',
-    rating: 5,
-    isActive: true,
-    sortOrder: 2,
-    createdAt: '2024-01-10'
-  }
-];
+const mockTestimonials: Testimonial[] = [];
 
 const AdminTestimonials = () => {
   const [showModal, setShowModal] = useState(false);

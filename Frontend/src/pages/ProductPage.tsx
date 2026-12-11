@@ -6,7 +6,7 @@ import { useParams, Link } from "react-router-dom"
 import { ShoppingCart, Minus, Plus, ArrowLeft, Star, CheckCircle, Truck, Shield } from "lucide-react"
 import { useCart } from "../context/CartContext"
 import { useAuth } from "../context/AuthContext"
-import { productService, type Product } from "../services/product.service"
+import { productService, formatPrice, splitApplications, type Product } from "../services/product.service"
 
 const LoadingSpinner = () => (
   <div className="min-h-screen bg-charcoal flex items-center justify-center">
@@ -60,17 +60,12 @@ const ProductPage: React.FC = () => {
         const productData = await productService.getProductById(id)
         setProduct(productData)
 
-        const allProducts = await productService.getProductsForShop()
-
-        let related = allProducts
-          .filter((p) => p.category === productData.category && p.id !== productData.id)
-          .slice(0, 4)
-
+        // Same category first, then fill up with featured/newest products.
+        const sameCategory = productData.category ? await productService.getAll({ category: [productData.category] }) : []
+        let related = sameCategory.filter((p) => p.id !== productData.id).slice(0, 4)
         if (related.length < 4) {
-          const additional = allProducts
-            .filter((p) => p.id !== productData.id && !related.some((rp) => rp.id === p.id))
-            .slice(0, 4 - related.length)
-          related = [...related, ...additional]
+          const extra = await productService.getFeatured(8)
+          related = [...related, ...extra.filter((p) => p.id !== productData.id && !related.some((r) => r.id === p.id))].slice(0, 4)
         }
 
         setRelatedProducts(related)
@@ -231,49 +226,32 @@ const ProductPage: React.FC = () => {
 
             <h1 className="text-3xl font-serif font-bold text-ivory leading-tight">{product.name}</h1>
 
-            {/* Rating */}
-            {product.rating && (
+            {/* Rating (only when there are real reviews) */}
+            {(product.reviewCount || 0) > 0 && (
               <div className="flex items-center gap-3">
-                <div className="flex items-center">{renderStars(product.rating)}</div>
+                <div className="flex items-center">{renderStars(product.rating || 0)}</div>
                 <span className="text-ivory/60 text-sm">
-                  {product.rating.toFixed(1)} ({product.reviewCount || 0} reviews)
+                  {(product.rating || 0).toFixed(1)} ({product.reviewCount} review{product.reviewCount === 1 ? "" : "s"})
                 </span>
               </div>
             )}
 
             {/* Price */}
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-bold text-gold">Rs {product.price.toLocaleString()}</span>
+              <span className="text-4xl font-bold text-gold">{formatPrice(product.price)}</span>
+              {product.packSize && <span className="text-ivory/60">/ {product.packSize}</span>}
             </div>
 
-            {/* Waterproofing Specifications */}
-            <div className="flex flex-wrap gap-2">
-              {product.coverage && (
-                <span className="text-sm bg-gold/15 text-gold px-3 py-1.5 rounded-lg border border-gold/20">
-                  📐 {product.coverage}
-                </span>
-              )}
-              {product.type && (
-                <span className="text-sm bg-gold/15 text-gold px-3 py-1.5 rounded-lg border border-gold/20">
-                  🔧 {product.type}
-                </span>
-              )}
-              {product.application && (
-                <span className="text-sm bg-gold/15 text-gold px-3 py-1.5 rounded-lg border border-gold/20">
-                  🏗️ {product.application}
-                </span>
-              )}
-              {product.waterproofingRating && (
-                <span className="text-sm bg-gold/15 text-gold px-3 py-1.5 rounded-lg border border-gold/20">
-                  ⭐ {product.waterproofingRating}
-                </span>
-              )}
-              {product.durationYears && (
-                <span className="text-sm bg-gold/15 text-gold px-3 py-1.5 rounded-lg border border-gold/20">
-                  🛡️ {product.durationYears} years warranty
-                </span>
-              )}
-            </div>
+            {/* Where to use */}
+            {splitApplications(product.application).length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {splitApplications(product.application).map((area) => (
+                  <span key={area} className="text-sm bg-gold/15 text-gold px-3 py-1 rounded-lg border border-gold/20">
+                    {area}
+                  </span>
+                ))}
+              </div>
+            )}
 
             {/* Description */}
             <p className="text-ivory/70 leading-relaxed">{product.description}</p>
@@ -349,7 +327,7 @@ const ProductPage: React.FC = () => {
             <div className="grid grid-cols-3 gap-3 pt-2">
               <div className="flex flex-col items-center text-center p-3 bg-navy/20 rounded-xl border border-ivory/10">
                 <Truck size={18} className="text-gold mb-1.5" />
-                <span className="text-xs text-ivory/60">Free shipping over Rs 10,000</span>
+                <span className="text-xs text-ivory/60">Expert advice: +977 985-1042257</span>
               </div>
               <div className="flex flex-col items-center text-center p-3 bg-navy/20 rounded-xl border border-ivory/10">
                 <Shield size={18} className="text-gold mb-1.5" />
@@ -363,10 +341,49 @@ const ProductPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Specifications */}
+        {(() => {
+          const rows: [string, string | undefined][] = [
+            ["Product code", product.id],
+            ["Brand", product.brand],
+            ["Category", product.category],
+            ["Product type", product.type],
+            ["Pack size", product.packSize],
+            ["Coverage", product.coverage],
+            ["Where to use", splitApplications(product.application).join(", ")],
+            ["Waterproofing grade", product.waterproofingRating],
+            ["Durability / warranty", product.durationYears ? `${product.durationYears} year${product.durationYears === 1 ? "" : "s"}` : undefined],
+          ]
+          const visible = rows.filter(([, value]) => value && String(value).trim())
+          return (
+            <div className="mb-16">
+              <h2 className="text-2xl font-serif font-bold text-gold mb-6">Specifications</h2>
+              <div className="bg-navy/20 rounded-2xl border border-ivory/10 overflow-hidden">
+                <dl className="divide-y divide-ivory/10">
+                  {visible.map(([label, value]) => (
+                    <div key={label} className="grid grid-cols-3 gap-4 px-6 py-3 text-sm">
+                      <dt className="text-ivory/50">{label}</dt>
+                      <dd className="col-span-2 text-ivory/90">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          )
+        })()}
+
+        {/* Video */}
+        {product.video && (
+          <div className="mb-16">
+            <h2 className="text-2xl font-serif font-bold text-gold mb-6">Product Video</h2>
+            <video src={product.video} controls preload="metadata" className="w-full max-h-[480px] rounded-2xl bg-black border border-ivory/10" />
+          </div>
+        )}
+
         {/* Product Details Section */}
         {product.details && product.details.length > 0 && (
           <div className="mb-16">
-            <h2 className="text-2xl font-serif font-bold text-gold mb-6">Product Features</h2>
+            <h2 className="text-2xl font-serif font-bold text-gold mb-6">Key Features</h2>
             <div className="bg-navy/20 rounded-2xl p-8 border border-ivory/10">
               <ul className="space-y-3 text-ivory/80">
                 {product.details.map((detail, index) => (
@@ -406,7 +423,7 @@ const ProductPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedProducts.map((relatedProduct) => (
                 <Link
-                  key={relatedProduct.id}
+                  key={relatedProduct._id || relatedProduct.id}
                   to={`/product/${relatedProduct.id}`}
                   className="group bg-navy/20 rounded-xl overflow-hidden border border-ivory/10 hover:border-gold/30 hover:shadow-lg hover:shadow-gold/10 transition-all hover:-translate-y-0.5"
                 >
@@ -431,12 +448,11 @@ const ProductPage: React.FC = () => {
                       {relatedProduct.name}
                     </h3>
                     <p className="text-gold font-bold text-sm">
-                      Rs {relatedProduct.price.toLocaleString()}
+                      {formatPrice(relatedProduct.price)}
+                      {relatedProduct.packSize && <span className="text-ivory/40 font-normal"> / {relatedProduct.packSize}</span>}
                     </p>
-                    {relatedProduct.coverage && (
-                      <p className="text-xs text-ivory/40 mt-1">Coverage: {relatedProduct.coverage}</p>
-                    )}
-                    {relatedProduct.rating && (
+                    {relatedProduct.category && <p className="text-xs text-ivory/40 mt-1">{relatedProduct.category}</p>}
+                    {(relatedProduct.reviewCount || 0) > 0 && (
                       <div className="flex items-center gap-1 mt-2">
                         {[...Array(5)].map((_, i) => (
                           <Star

@@ -170,7 +170,7 @@ const AdminBlog = () => {
       submitFormData.append('category', formData.category || '');
       submitFormData.append('tags', (formData.tags || []).join(','));
       submitFormData.append('status', formData.status || 'draft');
-      submitFormData.append('author', formData.author || `${adminUser?.firstName} ${adminUser?.lastName}`);
+      submitFormData.append('author', formData.author || adminUser?.fullName || "");
       
       if (formData.seo) {
         submitFormData.append('seo', JSON.stringify(formData.seo));
@@ -450,10 +450,10 @@ const AdminBlog = () => {
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
                     >
                       <option value="">Select Category</option>
-                      <option value="Sound Healing">Sound Healing</option>
-                      <option value="Product Stories">Product Stories</option>
-                      <option value="Wellness">Wellness</option>
-                      <option value="Culture">Culture</option>
+                      <option value="Waterproofing Tips">Waterproofing Tips</option>
+                      <option value="Product Guides">Product Guides</option>
+                      <option value="Projects">Projects</option>
+                      <option value="Company News">Company News</option>
                     </select>
                   </div>
 
@@ -467,7 +467,7 @@ const AdminBlog = () => {
                       value={formData.author || ''}
                       onChange={handleInputChange}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
-                      placeholder={`${adminUser?.firstName} ${adminUser?.lastName}`}
+                      placeholder={adminUser?.fullName || ""}
                     />
                   </div>
 

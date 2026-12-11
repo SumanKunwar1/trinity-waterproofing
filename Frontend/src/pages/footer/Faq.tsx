@@ -1,83 +1,79 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Search, ChevronDown, HelpCircle, X } from "lucide-react"
 import SEOHelmet from "../../components/seo/SEOHelmet"
 import { useSEOData } from "../../hooks/useSEOData"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../../components/ui/accordion"
 
+const FAQS = [
+  {
+    question: "Which waterproofing product is right for my roof or terrace?",
+    answer:
+      "For large flat roofs and terraces, a sheet membrane such as our PP/PE waterproofing membrane gives a continuous barrier. For smaller areas, repairs or surfaces with many joints, a cementitious coating made with SBR latex is easier to apply. Call us on +977 985-1042257 with the area and condition of the surface and we will recommend a system.",
+    category: "Choosing products",
+  },
+  {
+    question: "How do I stop an active leak in a basement or water tank?",
+    answer:
+      "Use a quick-set leak plug (Instant Plug) to stop the running water first: open up the crack, press the mixed plug into it and hold it until it sets. Once the leak has stopped, cover the area with a waterproof coating so it stays dry.",
+    category: "Choosing products",
+  },
+  {
+    question: "What is SBR latex used for?",
+    answer:
+      "SBR latex is a polymer added to cement or mortar. It improves bonding, flexibility and water resistance, so it is used for waterproof coatings on terraces, balconies, bathrooms and basements and for repair mortars. Choose the pack size (1, 5, 10 or 20 kg) to suit the area.",
+    category: "Products",
+  },
+  {
+    question: "How much product do I need?",
+    answer:
+      "Coverage is listed on each product page where it is known, for example 50 m² per membrane roll. Coatings depend on the number of coats and the surface. Measure the area in square metres and contact us for an exact quantity.",
+    category: "Products",
+  },
+  {
+    question: "How should the surface be prepared before applying?",
+    answer:
+      "Almost every product needs a clean, sound surface: remove dust, oil, grease and loose material, repair cracks, and for cement-based coatings dampen the surface without leaving standing water. The step-by-step instructions are on each product page.",
+    category: "Application",
+  },
+  {
+    question: "Do you provide waterproofing application services?",
+    answer:
+      "Yes. Besides supplying products, our team carries out waterproofing work for homes and commercial buildings. See our Services page or contact us to arrange a site visit.",
+    category: "Services",
+  },
+  {
+    question: "How do I place an order and how is it delivered?",
+    answer:
+      "Add products to your cart and check out with your delivery address. Delivery charges and times are explained in our Shipping Policy, and we contact you to confirm the order before dispatch.",
+    category: "Orders",
+  },
+  {
+    question: "Can I return a product?",
+    answer:
+      "Please contact us at info@trinitywaterproofing.com.np or +977 985-1042257 as soon as possible if there is a problem with your order. Unopened products in their original packaging are easier to exchange.",
+    category: "Orders",
+  },
+]
+
 const FAQPage = () => {
   const { seoData } = useSEOData("/faq")
   const [searchQuery, setSearchQuery] = useState("")
-  const [filteredFaqs, setFilteredFaqs] = useState<typeof faqs>([])
 
-  const faqs = [
-    {
-      question: "What is a Himalayan singing bowl?",
-      answer:
-        "A Himalayan singing bowl is a type of bell, specifically a standing bell, that vibrates and produces a rich, deep tone when played. They are used for meditation, relaxation, sound healing, and personal well-being. Our bowls are handcrafted by master artisans in Nepal.",
-      category: "General",
-    },
-    {
-      question: "How do I play a singing bowl?",
-      answer:
-        "Singing bowls can be played in two main ways: by striking them with a mallet to produce a bell-like tone, or by rubbing the mallet around the rim to create a continuous 'singing' sound. The technique involves gentle pressure and a steady motion.",
-      category: "Usage",
-    },
-    {
-      question: "What are the benefits of sound healing?",
-      answer:
-        "Sound healing with singing bowls can help reduce stress and anxiety, improve sleep, balance chakras, promote deep relaxation, alleviate pain, and enhance mental clarity and emotional well-being.",
-      category: "Benefits",
-    },
-    {
-      question: "How do I choose the right singing bowl for me?",
-      answer:
-        "Consider the size, tone, and material. Smaller bowls have higher pitches, while larger bowls produce deeper tones. Different metals and alloys affect the sound. For meditation, a bowl with a sustained, clear tone is often preferred. Our team can also provide personalized recommendations.",
-      category: "Selection",
-    },
-    {
-      question: "Do you offer international shipping?",
-      answer:
-        "Yes, we offer free worldwide shipping on all orders over $100. For orders below this amount, shipping costs will be calculated at checkout.",
-      category: "Shipping",
-    },
-    {
-      question: "What is your return policy?",
-      answer:
-        "We offer a 30-day satisfaction guarantee. If you are not completely happy with your purchase, you can return it within 30 days for a full refund or exchange, provided it is in its original condition.",
-      category: "Orders",
-    },
-    {
-      question: "Are your bowls authentic?",
-      answer:
-        "Absolutely. All our Himalayan singing bowls are authentic, handcrafted by skilled artisans in Nepal using traditional methods and high-quality metals. We ensure fair trade practices and support local communities.",
-      category: "General",
-    },
-    {
-      question: "Can I use singing bowls for chakra balancing?",
-      answer:
-        "Yes, singing bowls are widely used for chakra balancing. Each bowl's unique frequency can resonate with specific energy centers (chakras) in the body, helping to clear blockages and restore harmony.",
-      category: "Benefits",
-    },
-  ]
 
-  useEffect(() => {
-    setFilteredFaqs(
-      faqs.filter(
-        (faq) =>
-          faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          faq.answer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          faq.category.toLowerCase().includes(searchQuery.toLowerCase()),
-      ),
+  const filteredFaqs = useMemo(() => {
+    const q = searchQuery.toLowerCase()
+    return FAQS.filter(
+      (faq) => faq.question.toLowerCase().includes(q) || faq.answer.toLowerCase().includes(q) || faq.category.toLowerCase().includes(q),
     )
-  }, [searchQuery, faqs])
+  }, [searchQuery])
 
   const defaultSEO = {
-    title: "FAQ - Frequently Asked Questions | OMSound Nepal",
-    description: "Find answers to common questions about Himalayan singing bowls, sound healing, orders, and more.",
-    keywords: ["FAQ", "singing bowls questions", "sound healing FAQ", "OMSound Nepal support"],
+    title: "FAQ - Frequently Asked Questions | Trinity Waterproofing",
+    description: "Answers to common questions about waterproofing products, application, orders and delivery.",
+    keywords: ["FAQ", "waterproofing questions", "waterproofing products Nepal", "Trinity Waterproofing support"],
     ogImage: "/images/faq-hero.jpg",
   }
 
@@ -92,7 +88,7 @@ const FAQPage = () => {
         image={currentSEO.ogImage}
         type="website"
         structuredData={seoData?.structuredData}
-        url="https://omsoundnepal.com/faq"
+        url="https://www.trinitywaterproofing.com.np/faq"
       />
 
       {/* Hero Section */}
@@ -108,8 +104,7 @@ const FAQPage = () => {
             Frequently Asked Questions
           </h1>
           <p className="text-xl md:text-2xl text-ivory/80 max-w-3xl mx-auto mb-10">
-            Your journey to inner peace starts with clarity. Find answers to common questions about our sacred bowls and
-            sound healing.
+            Answers to common questions about our waterproofing products, how to apply them, and your orders.
           </p>
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}

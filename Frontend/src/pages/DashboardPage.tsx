@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { formatPrice } from "../services/product.service"
 import SEOHelmet from "../components/seo/SEOHelmet"
 import { seoData } from "../data/seoData"
 import { useAuth } from "../context/AuthContext"
@@ -179,7 +180,7 @@ const DashboardPage = () => {
     return (
       <div className="min-h-screen pt-24 bg-ivory flex items-center justify-center">
         <SEOHelmet
-          title="Please Log In | OMSound Nepal"
+          title="Please Log In | Trinity Waterproofing"
           description="Please log in to access your dashboard"
           noindex={true}
           keywords={""}
@@ -381,7 +382,7 @@ const DashboardPage = () => {
         keywords={seo.keywords}
         type={seo.type}
         noindex={seo.noindex}
-        url="https://omsoundnepal.com/dashboard"
+        url="https://www.trinitywaterproofing.com.np/dashboard"
       />
 
       <div className="flex">
@@ -537,7 +538,7 @@ const DashboardPage = () => {
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(order.status)}`}>
                           {order.status}
                         </span>
-                        <p className="text-sm font-medium text-charcoal mt-1">${order.totalAmount}</p>
+                        <p className="text-sm font-medium text-charcoal mt-1">{formatPrice(order.totalAmount)}</p>
                       </div>
                     </div>
                   ))
@@ -551,7 +552,7 @@ const DashboardPage = () => {
             <AnimatedSection>
               <div className="mb-6">
                 <h1 className="text-2xl font-serif text-charcoal mb-2">My Products</h1>
-                <p className="text-charcoal/70">Access your purchased singing bowls and their resources</p>
+                <p className="text-charcoal/70">Your purchased products and their usage guides</p>
               </div>
               <PurchasedProducts orders={orders} />
             </AnimatedSection>
@@ -580,16 +581,16 @@ const DashboardPage = () => {
                         className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg hover:border-gold/30 transition-colors"
                       >
                         <img
-                          src={item.product.image || "/placeholder.svg?height=80&width=80"}
+                          src={item.product.images?.[0] || "/placeholder.svg?height=80&width=80"}
                           alt={item.product.name}
                           className="w-20 h-20 object-cover rounded-lg"
                         />
                         <div className="flex-1">
                           <h3 className="font-semibold text-charcoal mb-1">{item.product.name}</h3>
                           <p className="text-charcoal/70 text-sm mb-2">
-                            {item.product.size} • {item.product.tone}
+                            {[item.product.packSize, item.product.category].filter(Boolean).join(" • ")}
                           </p>
-                          <p className="text-gold font-bold text-lg">${item.product.price}</p>
+                          <p className="text-gold font-bold text-lg">{formatPrice(item.product.price)}</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <button
@@ -676,7 +677,7 @@ const DashboardPage = () => {
                               </span>
                             </div>
                             <div className="flex items-center gap-4">
-                              <span className="text-lg font-bold text-charcoal">${order.totalAmount}</span>
+                              <span className="text-lg font-bold text-charcoal">{formatPrice(order.totalAmount)}</span>
                               <button
                                 onClick={() => setSelectedOrder(selectedOrder === order.id ? null : order.id)}
                                 className="flex items-center gap-2 px-3 py-1 bg-gold/20 text-gold rounded hover:bg-gold/30 text-sm"

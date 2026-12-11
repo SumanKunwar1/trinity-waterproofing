@@ -19,7 +19,7 @@ const Footer = () => {
           {/* Logo and Description */}
           <div>
             <div className="mb-4">
-              <span className="text-2xl font-bold text-gold-500 font-serif">OMSound</span>
+              <span className="text-2xl font-bold text-gold-500 font-serif">Trinity</span>
             </div>
             <p className="text-gray-400 text-sm mb-6">
               Engineered in the heart of Nepal, our waterproofing solutions combine proven expertise with modern technology to safeguard your spaces against water and moisture.

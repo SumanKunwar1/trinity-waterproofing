@@ -71,114 +71,36 @@ export interface NavigationItem {
   location: 'header' | 'footer';
 }
 
-// Mock data
-export const mockBlogPosts: BlogPost[] = [
-  {
-    id: '1',
-    title: 'The Healing Power of Himalayan Singing Bowls',
-    slug: 'healing-power-himalayan-singing-bowls',
-    content: '<p>Discover the ancient wisdom and modern science behind singing bowl therapy...</p>',
-    excerpt: 'Explore how traditional Himalayan singing bowls can transform your wellness journey through sound healing.',
-    featuredImage: 'https://images.pexels.com/photos/9609097/pexels-photo-9609097.jpeg',
-    author: 'OMSound Nepal Team',
-    category: 'Sound Healing',
-    tags: ['sound healing', 'wellness', 'meditation'],
-    status: 'published',
-    publishedAt: '2024-01-15',
-    createdAt: '2024-01-10',
-    updatedAt: '2024-01-15',
-    seo: {
-      title: 'The Healing Power of Himalayan Singing Bowls | OMSound Nepal',
-      description: 'Discover the ancient wisdom and modern science behind singing bowl therapy and sound healing.',
-      keywords: 'singing bowls, sound healing, himalayan bowls, meditation, wellness'
-    }
-  }
-];
+// Mock data for admin pages that are not yet connected to the API.
 
 export const mockCategories: Category[] = [
-  {
-    id: '1',
-    name: 'Traditional Bowls',
-    slug: 'traditional-bowls',
-    description: 'Authentic traditional singing bowls handcrafted in Nepal',
-    sortOrder: 1,
-    isActive: true,
-    createdAt: '2024-01-01'
-  },
-  {
-    id: '2',
-    name: 'Sound Healing',
-    slug: 'sound-healing',
-    description: 'Articles and resources about sound healing therapy',
-    sortOrder: 2,
-    isActive: true,
-    createdAt: '2024-01-01'
-  }
+  { id: '1', name: "Water Proofing Coating", slug: 'water-proofing-coating', description: "Coatings that form a strong, moisture-resistant barrier on roofs, terraces, walls and wet areas.", sortOrder: 1, isActive: true, createdAt: '2025-01-17' },
+  { id: '2', name: "Membrane Water Proofing", slug: 'membrane-water-proofing', description: "Flexible sheet and liquid membranes that give a seamless barrier against water penetration.", sortOrder: 2, isActive: true, createdAt: '2025-01-17' },
+  { id: '3', name: "Repair Products", slug: 'repair-products', description: "Leak plugs, bonding agents and admixtures to fix cracks and leaks and strengthen concrete.", sortOrder: 3, isActive: true, createdAt: '2025-01-17' },
+  { id: '4', name: "Epoxy Products", slug: 'epoxy-products', description: "Epoxy coatings, grouts and adhesives for strong, chemical-resistant bonding and finishes.", sortOrder: 4, isActive: true, createdAt: '2025-01-17' },
+  { id: '5', name: "Structure Strengthening & Retrofitting", slug: 'structure-strengthening-retrofitting', description: "Products that reinforce and restore the stability of existing structures.", sortOrder: 5, isActive: true, createdAt: '2025-01-17' },
+  { id: '6', name: "Cleaning Products", slug: 'cleaning-products', description: "Cleaners that remove dirt, stains and contaminants before or after treatment.", sortOrder: 6, isActive: true, createdAt: '2025-01-17' },
+  { id: '7', name: "Furniture Fittings", slug: 'furniture-fittings', description: "Hardware that improves the function and finish of furniture.", sortOrder: 7, isActive: true, createdAt: '2025-01-17' },
 ];
 
 export const mockSliders: Slider[] = [
   {
     id: '1',
-    title: 'Authentic Himalayan Singing Bowls',
-    subtitle: 'Handcrafted in Nepal with centuries-old techniques',
-    image: 'https://images.pexels.com/photos/9609097/pexels-photo-9609097.jpeg',
+    title: 'Complete Waterproofing Solutions',
+    subtitle: 'Membranes, coatings and repair products for roofs, basements, bathrooms and more',
+    image: 'https://res.cloudinary.com/dihev9qxc/image/upload/v1769768622/products/vtxc7hf3xaktqadaeydd.jpg',
     link: '/shop',
-    buttonText: 'Shop Now',
+    buttonText: 'Shop Products',
     sortOrder: 1,
     isActive: true,
-    createdAt: '2024-01-01'
-  }
-];
-
-export const mockSEOPages: SEOPage[] = [
-  {
-    id: '1',
-    pageName: 'Homepage',
-    path: '/',
-    title: 'OMSound Nepal - Authentic Himalayan Singing Bowls | Sound Healing & Meditation',
-    description: 'Discover authentic handcrafted Himalayan singing bowls from Nepal. Premium quality sound healing instruments for meditation, therapy, and wellness.',
-    keywords: 'singing bowls, himalayan singing bowls, sound healing, meditation bowls, nepal',
-    isActive: true,
-    updatedAt: '2024-01-20'
-  },
-  {
-    id: '2',
-    pageName: 'Shop',
-    path: '/shop',
-    title: 'Shop Authentic Himalayan Singing Bowls | OMSound Nepal',
-    description: 'Browse our collection of handcrafted Himalayan singing bowls. Each bowl is unique in tone, size, and design.',
-    keywords: 'buy singing bowls, himalayan singing bowls shop, meditation bowls for sale',
-    isActive: true,
-    updatedAt: '2024-01-20'
+    createdAt: '2025-01-17'
   }
 ];
 
 export const mockNavigationItems: NavigationItem[] = [
-  {
-    id: '1',
-    label: 'Home',
-    path: '/',
-    sortOrder: 1,
-    isActive: true,
-    target: '_self',
-    location: 'header'
-  },
-  {
-    id: '2',
-    label: 'Shop',
-    path: '/shop',
-    sortOrder: 2,
-    isActive: true,
-    target: '_self',
-    location: 'header'
-  },
-  {
-    id: '3',
-    label: 'About',
-    path: '/about',
-    sortOrder: 3,
-    isActive: true,
-    target: '_self',
-    location: 'header'
-  }
+  { id: '1', label: 'Home', path: '/', sortOrder: 1, isActive: true, target: '_self', location: 'header' },
+  { id: '2', label: 'Shop', path: '/shop', sortOrder: 2, isActive: true, target: '_self', location: 'header' },
+  { id: '3', label: 'Services', path: '/services', sortOrder: 3, isActive: true, target: '_self', location: 'header' },
+  { id: '4', label: 'About', path: '/about', sortOrder: 4, isActive: true, target: '_self', location: 'header' },
+  { id: '5', label: 'Contact', path: '/contact', sortOrder: 5, isActive: true, target: '_self', location: 'header' },
 ];

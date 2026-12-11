@@ -85,7 +85,7 @@ const SEOHelmet: React.FC<SEOHelmetProps> = ({
     image: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/logo_vfmrxy.png",
     description: "Premium waterproofing solutions for residential and commercial properties in Nepal",
     url: baseUrl,
-    telephone: "+977-1-XXXX-XXXX",
+    telephone: "+977-985-1042257",
     email: "info@trinitywaterproofing.com",
     address: {
       "@type": "PostalAddress",

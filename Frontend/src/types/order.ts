@@ -6,8 +6,7 @@ export interface OrderItem {
   productImage: string
   quantity: number
   price: number
-  size?: string
-  tone?: string
+  packSize?: string
 }
 
 export interface ShippingAddress {

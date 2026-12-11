@@ -13,8 +13,6 @@ import {
   Menu,
   X,
   LogOut,
-  Search,
-  Bell,
   User,
   ChevronDown,
   Globe,
@@ -123,7 +121,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     logout()
   }
 
-  const displayName = `${adminUser.firstName} ${adminUser.lastName}`.trim()
+  const displayName = adminUser.fullName || adminUser.username
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -134,7 +132,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       >
         <div className="flex items-center justify-between h-16 px-6 bg-navy border-b border-gold/20 flex-shrink-0">
           <Link to="/admin" className="text-xl font-serif font-bold text-gold">
-            OMSound Admin
+            Trinity Admin
           </Link>
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-ivory hover:text-gold">
             <X size={24} />
@@ -147,7 +145,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               key={item.path}
               to={item.path}
               className={`flex items-center px-6 py-3 text-ivory hover:bg-gold/10 hover:text-gold transition-colors ${
-                location.pathname === item.path ? "bg-gold/20 text-gold border-r-2 border-gold" : ""
+                (item.path === "/admin" ? location.pathname === "/admin" || location.pathname === "/admin/" : location.pathname.startsWith(item.path)) ? "bg-gold/20 text-gold border-r-2 border-gold" : ""
               }`}
               onClick={() => setSidebarOpen(false)}
             >
@@ -166,26 +164,12 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 <Menu size={24} />
               </button>
 
-              <div className="hidden md:block">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                  <input
-                    type="text"
-                    placeholder="Search..."
-                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent w-full md:w-64"
-                  />
-                </div>
-              </div>
+              <Link to="/" target="_blank" className="hidden md:inline text-sm text-gray-500 hover:text-gray-900">
+                View website ↗
+              </Link>
             </div>
 
             <div className="flex items-center space-x-4">
-              <button className="relative text-gray-600 hover:text-gray-900">
-                <Bell size={20} />
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
-                  3
-                </span>
-              </button>
-
               <div className="relative">
                 <button
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
@@ -202,10 +186,10 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                   <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
                     <div className="px-4 py-2 border-b border-gray-100">
                       <p className="text-sm font-medium text-gray-900">{displayName}</p>
-                      <p className="text-sm text-gray-500">{adminUser.role}</p>
+                      <p className="text-sm text-gray-500 truncate">{adminUser.email}</p>
                     </div>
                     <Link
-                      to="/admin/profile"
+                      to="/admin/settings"
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       onClick={() => setProfileDropdownOpen(false)}
                     >

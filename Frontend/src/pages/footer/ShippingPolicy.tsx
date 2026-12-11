@@ -55,7 +55,7 @@ const ShippingPolicyPage = () => {
   }
 
   const defaultSEO = {
-    title: "Shipping Policy - OMSound Nepal",
+    title: "Shipping Policy - Trinity Waterproofing",
     description: "Learn about our shipping methods, delivery times, and international shipping details.",
     keywords: ["shipping policy", "delivery", "international shipping", "order tracking"],
     ogImage: "/images/shipping-hero.jpg",
@@ -72,7 +72,7 @@ const ShippingPolicyPage = () => {
         image={currentSEO.ogImage}
         type="website"
         structuredData={seoData?.structuredData}
-        url="https://omsoundnepal.com/shipping-policy"
+        url="https://www.trinitywaterproofing.com.np/shipping-policy"
       />
 
       {/* Hero Section */}
@@ -88,7 +88,7 @@ const ShippingPolicyPage = () => {
             Shipping Policy
           </h1>
           <p className="text-xl md:text-2xl text-ivory/80 max-w-3xl mx-auto">
-            Ensuring your sacred bowls arrive safely and swiftly, wherever you are.
+            Getting your waterproofing products to your site safely and on time.
           </p>
         </div>
       </motion.div>
@@ -138,7 +138,7 @@ const ShippingPolicyPage = () => {
               <Package className="w-8 h-8" /> 1. Introduction
             </h2>
             <p>
-              At OMSound Nepal, we are dedicated to ensuring your authentic Himalayan singing bowls and other products
+              At Trinity Waterproofing, we are dedicated to ensuring your waterproofing products
               reach you safely and efficiently. This Shipping Policy outlines our shipping procedures, delivery times,
               and related information. By placing an order with us, you agree to the terms outlined below.
             </p>
@@ -231,7 +231,7 @@ const ShippingPolicyPage = () => {
           >
             <h2 className="text-4xl font-serif text-gold mb-6">5. Customs, Duties & Taxes</h2>
             <p>
-              OMSound Nepal is not responsible for any customs and taxes applied to your order. All fees imposed during
+              Trinity Waterproofing is not responsible for any customs and taxes applied to your order. All fees imposed during
               or after shipping are the responsibility of the customer (tariffs, taxes, etc.).
             </p>
             <p className="mt-4">
@@ -255,7 +255,7 @@ const ShippingPolicyPage = () => {
             </p>
             <p className="mt-4">
               If you haven't received your order within {`X`} days of receiving your shipping confirmation email, please
-              contact us at info@omsoundnepal.com with your name and order number, and we will look into it for you.
+              contact us at info@trinitywaterproofing.com.np with your name and order number, and we will look into it for you.
             </p>
           </motion.section>
 
@@ -283,7 +283,7 @@ const ShippingPolicyPage = () => {
           >
             <h2 className="text-4xl font-serif text-gold mb-6">8. Damaged or Lost Packages</h2>
             <p>
-              OMSound Nepal takes great care in packaging your items securely. In the unfortunate event that your order
+              Trinity Waterproofing takes great care in packaging your items securely. In the unfortunate event that your order
               arrives damaged, please contact us immediately with photos of the damage and packaging. We will work with
               you to resolve the issue promptly.
             </p>
@@ -320,8 +320,8 @@ const ShippingPolicyPage = () => {
             <h2 className="text-4xl font-serif text-gold mb-6">10. Contact Us</h2>
             <p>If you have any questions about our Shipping Policy, please contact us:</p>
             <ul className="list-disc list-inside space-y-2 mt-4">
-              <li>Email: info@omsoundnepal.com</li>
-              <li>Phone: +977 1234 5678</li>
+              <li>Email: info@trinitywaterproofing.com.np</li>
+              <li>Phone: +977 985-1042257</li>
             </ul>
           </motion.section>
         </div>
