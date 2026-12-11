@@ -8,6 +8,7 @@ import { useCart } from "../../context/CartContext"
 import { useAuth } from "../../context/AuthContext"
 import LoginModal from "../auth/LoginModal"
 import { formatPrice, splitApplications, type Product } from "../../services/product.service"
+import { optimizeImage } from "../../utils/image"
 
 interface ProductCardProps {
   product: Product
@@ -81,7 +82,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <div className="relative overflow-hidden">
             <div className="aspect-[4/3]">
               <img
-                src={product.images?.[0] || "/placeholder.svg?height=240&width=320"}
+                src={optimizeImage(product.images?.[0], 500)}
+                loading="lazy"
+                decoding="async"
                 alt={product.name}
                 className={`w-full h-full object-cover transition-transform duration-500 ${
                   isHovered ? "scale-105" : "scale-100"

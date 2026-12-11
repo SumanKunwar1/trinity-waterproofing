@@ -4,7 +4,7 @@ import SEOHelmet from "../../components/seo/SEOHelmet"
 import { useSEOData } from "../../hooks/useSEOData"
 import { COMPANY } from "../../config/index"
 
-const LOGO_URL = "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/logo_vfmrxy.png"
+const LOGO_URL = "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254272/logo_vfmrxy.png"
 
 const facts = [
   { label: "Company", value: "Trinity Waterproofing" },

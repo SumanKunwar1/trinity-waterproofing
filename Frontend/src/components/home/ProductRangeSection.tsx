@@ -41,25 +41,25 @@ const ProductRangeSection = () => {
       title: "Waterproofing Coatings",
       description:
         "Waterproofing coatings offer reliable protection against water damage by creating a strong, moisture-resistant barrier. Ideal for roofs, walls, and foundations, they ensure long-lasting durability.",
-      icon: "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg",
+      icon: "https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1280",
     },
     {
       title: "Membrane Waterproofing",
       description:
         "Membrane waterproofing provides a flexible, seamless barrier that effectively protects surfaces from water penetration. Perfect for roofs, basements, and foundations, it ensures enhanced durability and moisture resistance.",
-      icon: "https://images.pexels.com/photos/3945630/pexels-photo-3945630.jpeg",
+      icon: "https://images.pexels.com/photos/3945630/pexels-photo-3945630.jpeg?auto=compress&cs=tinysrgb&w=1280",
     },
     {
       title: "Repair Products",
       description:
         "Repair products are designed to fix and restore damaged surfaces, offering quick and effective solutions for cracks, leaks, and wear. These products ensure long-lasting results and help maintain the integrity of structures.",
-      icon: "https://images.pexels.com/photos/5632399/pexels-photo-5632399.jpeg",
+      icon: "https://images.pexels.com/photos/5632399/pexels-photo-5632399.jpeg?auto=compress&cs=tinysrgb&w=1280",
     },
     {
       title: "Epoxy Products",
       description:
         "Epoxy products offer strong, durable solutions for bonding, coating, and repairing surfaces. Known for their resistance to wear, chemicals, and moisture, they are ideal for a wide range of applications in both commercial and industrial settings.",
-      icon: "https://images.pexels.com/photos/3962285/pexels-photo-3962285.jpeg",
+      icon: "https://images.pexels.com/photos/3962285/pexels-photo-3962285.jpeg?auto=compress&cs=tinysrgb&w=1280",
     },
   ]
 

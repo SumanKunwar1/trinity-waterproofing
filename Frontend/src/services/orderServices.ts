@@ -1,6 +1,6 @@
 import axios from 'axios';
+import { API_URL } from "../config/index"
 
-const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 const createOrder = async (orderData: any) => {
   const response = await axios.post(`${API_URL}/orders`, orderData);

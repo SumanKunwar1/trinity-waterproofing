@@ -1,6 +1,7 @@
 import axios from "axios"
+import { API_URL } from "../config/index"
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+const API_BASE_URL = API_URL
 
 export interface SEOPage {
   _id?: string

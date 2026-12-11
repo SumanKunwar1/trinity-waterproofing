@@ -16,7 +16,7 @@ const TestimonialsSection = () => {
       name: "Rajesh Kumar",
       profession: "Home Owner",
       location: "Kathmandu",
-      image: "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg",
+      image: "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=1280",
       rating: 5,
       quote: "Trinity waterproofing saved our home from severe water damage. The quality is exceptional and the installation team was extremely professional."
     },
@@ -25,7 +25,7 @@ const TestimonialsSection = () => {
       name: "Priya Sharma",
       profession: "Building Contractor",
       location: "Pokhara",
-      image: "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg",
+      image: "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=1280",
       rating: 5,
       quote: "We've used Trinity products on multiple commercial projects. They're reliable, durable, and our clients always trust the quality."
     },
@@ -34,7 +34,7 @@ const TestimonialsSection = () => {
       name: "Amit Patel",
       profession: "Real Estate Developer",
       location: "Bhaktapur",
-      image: "https://images.pexels.com/photos/91227/pexels-photo-91227.jpeg",
+      image: "https://images.pexels.com/photos/91227/pexels-photo-91227.jpeg?auto=compress&cs=tinysrgb&w=1280",
       rating: 5,
       quote: "The membrane waterproofing system has been outstanding on our residential projects. Zero complaints from our residents."
     },
@@ -43,7 +43,7 @@ const TestimonialsSection = () => {
       name: "Deepa Thapa",
       profession: "Property Manager",
       location: "Lalitpur",
-      image: "https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg",
+      image: "https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg?auto=compress&cs=tinysrgb&w=1280",
       rating: 5,
       quote: "Trinity's epoxy coating transformed our basement. It looks professional and we haven't had a single leak since installation."
     },
@@ -52,7 +52,7 @@ const TestimonialsSection = () => {
       name: "Vikram Singh",
       profession: "Commercial Architect",
       location: "Kathmandu",
-      image: "https://images.pexels.com/photos/2182970/pexels-photo-2182970.jpeg",
+      image: "https://images.pexels.com/photos/2182970/pexels-photo-2182970.jpeg?auto=compress&cs=tinysrgb&w=1280",
       rating: 5,
       quote: "For every commercial project, Trinity is our first choice. The products perform exactly as promised, every single time."
     },
@@ -61,7 +61,7 @@ const TestimonialsSection = () => {
       name: "Sunita Gupta",
       profession: "Facility Manager",
       location: "Pokhara",
-      image: "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg",
+      image: "https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=1280",
       rating: 5,
       quote: "Outstanding customer service paired with superior products. Trinity made the entire process seamless from consultation to completion."
     }

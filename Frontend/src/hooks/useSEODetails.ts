@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import axios from "axios"
+import { API_URL } from "../config/index"
 
 interface SEODetails {
   _id?: string
@@ -17,7 +18,7 @@ interface SEODetails {
   updatedAt?: string
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+const API_BASE_URL = API_URL
 
 const useSEODetails = (path: string) => {
   const [seoDetails, setSeoDetails] = useState<SEODetails | null>(null)

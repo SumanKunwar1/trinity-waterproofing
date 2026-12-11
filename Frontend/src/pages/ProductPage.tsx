@@ -7,6 +7,7 @@ import { ShoppingCart, Minus, Plus, ArrowLeft, Star, CheckCircle, Truck, Shield 
 import { useCart } from "../context/CartContext"
 import { useAuth } from "../context/AuthContext"
 import { productService, formatPrice, splitApplications, type Product } from "../services/product.service"
+import { optimizeImage } from "../utils/image"
 
 const LoadingSpinner = () => (
   <div className="min-h-screen bg-charcoal flex items-center justify-center">
@@ -175,7 +176,7 @@ const ProductPage: React.FC = () => {
               <>
                 <div className="bg-navy/30 rounded-2xl overflow-hidden border border-ivory/10">
                   <img
-                    src={product.images[activeImage] || product.images[0]}
+                    src={optimizeImage(product.images[activeImage] || product.images[0], 1000)}
                     alt={product.name}
                     className="w-full h-96 object-cover"
                     onError={(e) => {
@@ -196,7 +197,8 @@ const ProductPage: React.FC = () => {
                         }`}
                       >
                         <img
-                          src={image}
+                          src={optimizeImage(image, 200)}
+                          loading="lazy"
                           alt={`View ${index + 1}`}
                           className="w-full h-20 object-cover"
                           onError={(e) => {
@@ -430,7 +432,8 @@ const ProductPage: React.FC = () => {
                   <div className="h-44 overflow-hidden">
                     {relatedProduct.images && relatedProduct.images.length > 0 ? (
                       <img
-                        src={relatedProduct.images[0]}
+                        src={optimizeImage(relatedProduct.images[0], 500)}
+                        loading="lazy"
                         alt={relatedProduct.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         onError={(e) => {

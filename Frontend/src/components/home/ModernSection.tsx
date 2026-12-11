@@ -32,17 +32,17 @@ const ModernSection = () => {
     {
       title: "Residential Properties",
       description: "Protect your home with our comprehensive waterproofing solutions for roofs, basements, and foundations, ensuring peace of mind for years to come.",
-      image: "https://images.pexels.com/photos/3970673/pexels-photo-3970673.jpeg"
+      image: "https://images.pexels.com/photos/3970673/pexels-photo-3970673.jpeg?auto=compress&cs=tinysrgb&w=1280"
     },
     {
       title: "Commercial Buildings",
       description: "Safeguard commercial structures with industrial-grade coatings and membranes designed for high-traffic areas and demanding environments.",
-      image: "https://images.pexels.com/photos/3912952/pexels-photo-3912952.jpeg"
+      image: "https://images.pexels.com/photos/3912952/pexels-photo-3912952.jpeg?auto=compress&cs=tinysrgb&w=1280"
     },
     {
       title: "Infrastructure Projects",
       description: "Protect critical infrastructure with advanced waterproofing systems engineered for bridges, tunnels, dams, and underground structures.",
-      image: "https://images.pexels.com/photos/3945631/pexels-photo-3945631.jpeg"
+      image: "https://images.pexels.com/photos/3945631/pexels-photo-3945631.jpeg?auto=compress&cs=tinysrgb&w=1280"
     }
   ];
 
@@ -96,7 +96,7 @@ const ModernSection = () => {
             <div className="md:flex">
               <div className="md:w-2/5 relative">
                 <img 
-                  src="https://images.pexels.com/photos/3962649/pexels-photo-3962649.jpeg" 
+                  src="https://images.pexels.com/photos/3962649/pexels-photo-3962649.jpeg?auto=compress&cs=tinysrgb&w=1280" 
                   alt="Waterproofing protection" 
                   className="w-full h-full object-cover"
                 />

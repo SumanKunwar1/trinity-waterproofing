@@ -4,8 +4,9 @@ import { Link, useNavigate } from "react-router-dom"
 import { Package, Users, ShoppingCart, Wallet, RefreshCw, AlertCircle, Plus, Star, PackageX, MessageSquare } from "lucide-react"
 import { useAdminAuth } from "../../context/AdminAuthContext"
 import { formatPrice } from "../../services/product.service"
+import { API_URL } from "../../config/index"
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+const API_BASE_URL = API_URL
 
 interface DashboardStats {
   products: {

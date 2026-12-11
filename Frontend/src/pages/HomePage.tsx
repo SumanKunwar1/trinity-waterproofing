@@ -13,7 +13,7 @@ const HomePage = () => {
     title: "Trinity Waterproofing - Expert Waterproofing Solutions in Nepal",
     description: "Trinity Waterproofing offers premium waterproofing solutions for residential and commercial properties. Comprehensive protection against water damage with 20+ years of expertise.",
     keywords: ["waterproofing", "Trinity Waterproofing", "Nepal", "bathroom waterproofing", "terrace waterproofing", "basement protection", "anti-termite treatment", "water damage prevention"],
-    ogImage: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/logo_vfmrxy.png",
+    ogImage: "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254272/logo_vfmrxy.png",
     url: "https://www.trinitywaterproofing.com.np",
     type: "website",
   }

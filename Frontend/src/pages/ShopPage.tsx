@@ -16,8 +16,9 @@ import {
   type ProductSort,
   type Pagination as PaginationInfo,
 } from "../services/product.service"
+import { optimizeImage } from "../utils/image"
 
-const PAGE_SIZE = 12
+const PAGE_SIZE = 9
 
 const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
   { value: "featured", label: "Featured" },
@@ -458,7 +459,7 @@ const ShopPage = () => {
                         className="bg-navy/20 rounded-xl border border-ivory/10 hover:border-gold/30 transition-all p-4 flex gap-5"
                       >
                         <div className="w-28 h-28 flex-shrink-0 rounded-xl overflow-hidden bg-navy/40">
-                          <img src={product.images?.[0] || "/placeholder.svg"} alt={product.name} className="w-full h-full object-cover" />
+                          <img src={optimizeImage(product.images?.[0], 400)} loading="lazy" decoding="async" alt={product.name} className="w-full h-full object-cover" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-start gap-4 mb-1">
