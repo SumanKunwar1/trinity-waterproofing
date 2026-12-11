@@ -88,7 +88,7 @@ export const mockSliders: Slider[] = [
     id: '1',
     title: 'Complete Waterproofing Solutions',
     subtitle: 'Membranes, coatings and repair products for roofs, basements, bathrooms and more',
-    image: 'https://res.cloudinary.com/dihev9qxc/image/upload/v1769768622/products/vtxc7hf3xaktqadaeydd.jpg',
+    image: 'https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1769768622/products/vtxc7hf3xaktqadaeydd.jpg',
     link: '/shop',
     buttonText: 'Shop Products',
     sortOrder: 1,

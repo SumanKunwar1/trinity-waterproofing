@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
 const slides = [
-  "https://res.cloudinary.com/dcsgax3ld/image/upload/v1771312763/1_tzcr8o.png",
-  "https://res.cloudinary.com/dcsgax3ld/image/upload/v1771312764/2_ju3oqc.png",
-  "https://res.cloudinary.com/dcsgax3ld/image/upload/v1771312764/3_dymhav.png",
-  "https://res.cloudinary.com/dcsgax3ld/image/upload/v1771312764/4_j6op4x.png",
-  "https://res.cloudinary.com/dcsgax3ld/image/upload/v1771312764/5_hwfaps.png",
-  "https://res.cloudinary.com/dcsgax3ld/image/upload/v1771312766/6_myoozt.png",
-  "https://res.cloudinary.com/dcsgax3ld/image/upload/v1771312765/8_hvvho9.png",
+  "https://res.cloudinary.com/dcsgax3ld/image/upload/f_auto,q_auto,c_limit,w_1600/v1771312763/1_tzcr8o.png",
+  "https://res.cloudinary.com/dcsgax3ld/image/upload/f_auto,q_auto,c_limit,w_1600/v1771312764/2_ju3oqc.png",
+  "https://res.cloudinary.com/dcsgax3ld/image/upload/f_auto,q_auto,c_limit,w_1600/v1771312764/3_dymhav.png",
+  "https://res.cloudinary.com/dcsgax3ld/image/upload/f_auto,q_auto,c_limit,w_1600/v1771312764/4_j6op4x.png",
+  "https://res.cloudinary.com/dcsgax3ld/image/upload/f_auto,q_auto,c_limit,w_1600/v1771312764/5_hwfaps.png",
+  "https://res.cloudinary.com/dcsgax3ld/image/upload/f_auto,q_auto,c_limit,w_1600/v1771312766/6_myoozt.png",
+  "https://res.cloudinary.com/dcsgax3ld/image/upload/f_auto,q_auto,c_limit,w_1600/v1771312765/8_hvvho9.png",
 ];
 
 const SLIDE_MS = 4000;

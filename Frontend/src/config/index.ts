@@ -1,5 +1,24 @@
 // Frontend configuration file
-export const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
+const ENV_API_URL: string = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
+
+// On the live site, call the API on the same address the visitor opened (www or not).
+// A fixed full URL breaks every page that loads data when the other address is used,
+// because the browser treats it as a cross-site request.
+const sameSiteApi = (): string | null => {
+  if (typeof window === "undefined") return null
+  try {
+    const api = new URL(ENV_API_URL, window.location.origin)
+    const strip = (host: string) => host.replace(/^www\./, "")
+    if (api.hostname !== window.location.hostname && strip(api.hostname) === strip(window.location.hostname)) {
+      return api.pathname.replace(/\/+$/, "")
+    }
+  } catch {
+    /* fall through */
+  }
+  return null
+}
+
+export const API_URL = sameSiteApi() || ENV_API_URL
 export const APP_NAME = import.meta.env.VITE_APP_NAME || "Trinity Waterproofing"
 export const APP_VERSION = import.meta.env.VITE_APP_VERSION || "1.0.0"
 

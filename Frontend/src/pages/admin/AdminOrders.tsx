@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { formatPrice } from "../../services/product.service"
 import { Edit, Truck, Package, CheckCircle, XCircle, AlertCircle } from "lucide-react"
 import axios from "axios"
+import { API_URL } from "../../config/index"
 
 interface Order {
   id: string
@@ -71,7 +72,7 @@ const AdminOrders = () => {
         setError(null)
 
         // Use the correct API endpoint
-        const apiUrl = `${import.meta.env.VITE_API_BASE_URL}/orders/admin`
+        const apiUrl = `${API_URL}/orders/admin`
         console.log("Fetching orders from:", apiUrl)
 
         const response = await axios.get<Order[]>(apiUrl)
@@ -153,7 +154,7 @@ const AdminOrders = () => {
     setIsUpdating(true)
     setUpdateSuccess(null)
     try {
-      const apiUrl = `${import.meta.env.VITE_API_BASE_URL}/orders/${orderId}/status`
+      const apiUrl = `${API_URL}/orders/${orderId}/status`
       const response = await axios.put<Order>(apiUrl, { status: newStatus })
 
       setOrders((prev) => prev.map((order) => (order.id === orderId ? { ...order, status: newStatus as any } : order)))

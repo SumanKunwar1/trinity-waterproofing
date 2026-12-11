@@ -3,6 +3,7 @@ import { Plus, Shield } from 'lucide-react';
 import DataTable from '../../components/admin/DataTable';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useAuth } from '../../context/AuthContext';
+import { API_URL } from "../../config/index"
 
 interface User {
   _id: string;
@@ -55,7 +56,7 @@ const AdminUsers = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users`, {
+      const response = await fetch(`${API_URL}/users`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -200,7 +201,7 @@ const AdminUsers = () => {
     
     if (confirm(`Are you sure you want to delete user "${user.firstName} ${user.lastName}"?`)) {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/${user._id}`, {
+        const response = await fetch(`${API_URL}/users/${user._id}`, {
           method: 'DELETE',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -232,7 +233,7 @@ const AdminUsers = () => {
     
     try {
       if (editingUser) {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/${editingUser._id}`, {
+        const response = await fetch(`${API_URL}/users/${editingUser._id}`, {
           method: 'PUT',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -249,7 +250,7 @@ const AdminUsers = () => {
         setUsers(users.map(u => u._id === editingUser._id ? updatedUser.data.user : u));
         alert('User updated successfully');
       } else {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users`, {
+        const response = await fetch(`${API_URL}/users`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,

@@ -1,4 +1,5 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+import { API_URL } from "../config/index"
+const API_BASE_URL = API_URL
 
 export interface Product {
   _id?: string

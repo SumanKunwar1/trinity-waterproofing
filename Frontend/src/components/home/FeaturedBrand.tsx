@@ -4,10 +4,10 @@ import { motion } from "framer-motion"
 
 const FeaturedBrandsSection = () => {
   const brands = [
-    { name: "Semitrone", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254289/semitrone_lvlpq3.jpg" },
-    { name: "Makphalt", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/makphalt_ixupld.png" },
-    { name: "Trinity", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/logo_vfmrxy.png" },
-    { name: "Dr. Fixit", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254249/dr-fixit_utlju3.png" },
+    { name: "Semitrone", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254289/semitrone_lvlpq3.jpg" },
+    { name: "Makphalt", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254272/makphalt_ixupld.png" },
+    { name: "Trinity", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254272/logo_vfmrxy.png" },
+    { name: "Dr. Fixit", logo: "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254249/dr-fixit_utlju3.png" },
     { name: "Harrison", logo: "https://via.placeholder.com/180x80/8B0000/FFFFFF?text=HARRISON" },
   ]
 

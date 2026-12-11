@@ -6,6 +6,7 @@ import { Calendar, ArrowRight } from "lucide-react"
 import { useParams } from "react-router-dom"
 import SEOHelmet from "../../components/seo/SEOHelmet"
 import { useSEOData } from "../../hooks/useSEOData"
+import { API_URL } from "../../config/index"
 
 interface BlogPost {
   _id: string
@@ -92,7 +93,7 @@ const BlogPage = () => {
     const fetchBlogPosts = async () => {
       setIsLoading(true)
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/blogs?status=published`)
+        const response = await fetch(`${API_URL}/blogs?status=published`)
         const data = await response.json()
         if (data.success) {
           setBlogPosts(data.data)
@@ -127,7 +128,7 @@ const BlogPage = () => {
       const fetchPost = async () => {
         setPostLoading(true)
         try {
-          const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/blogs/${slug}`)
+          const response = await fetch(`${API_URL}/blogs/${slug}`)
           const data = await response.json()
           if (data.success) {
             setPost(data.data)

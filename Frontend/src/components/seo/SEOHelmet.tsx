@@ -53,7 +53,7 @@ const SEOHelmet: React.FC<SEOHelmetProps> = ({
     ? imageToUse.startsWith("http")
       ? imageToUse
       : `${baseUrl}${imageToUse}`
-    : "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/logo_vfmrxy.png"
+    : "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254272/logo_vfmrxy.png"
 
   // Handle keywords as array or string
   const keywordsString = Array.isArray(keywords) ? keywords.join(", ") : keywords || ""
@@ -82,7 +82,7 @@ const SEOHelmet: React.FC<SEOHelmetProps> = ({
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: "Trinity Waterproofing",
-    image: "https://res.cloudinary.com/dihev9qxc/image/upload/v1767254272/logo_vfmrxy.png",
+    image: "https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767254272/logo_vfmrxy.png",
     description: "Premium waterproofing solutions for residential and commercial properties in Nepal",
     url: baseUrl,
     telephone: "+977-985-1042257",

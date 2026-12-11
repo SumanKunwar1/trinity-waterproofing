@@ -43,21 +43,21 @@ const CraftSection = () => {
       title: "Advanced Formulation",
       description:
         "Our waterproofing solutions are developed using cutting-edge chemistry and advanced testing methods to ensure maximum protection against water penetration.",
-      image: "https://images.pexels.com/photos/3938022/pexels-photo-3938022.jpeg",
+      image: "https://images.pexels.com/photos/3938022/pexels-photo-3938022.jpeg?auto=compress&cs=tinysrgb&w=1280",
       step: "01",
     },
     {
       title: "Quality Testing",
       description:
         "Every batch of waterproofing product undergoes rigorous testing protocols including durability tests, adhesion tests, and environmental stress testing.",
-      image: "https://images.pexels.com/photos/3865857/pexels-photo-3865857.jpeg",
+      image: "https://images.pexels.com/photos/3865857/pexels-photo-3865857.jpeg?auto=compress&cs=tinysrgb&w=1280",
       step: "02",
     },
     {
       title: "Expert Application",
       description:
         "Our certified technicians apply products using proven installation methods to deliver optimal performance and long-lasting protection for your property.",
-      image: "https://images.pexels.com/photos/3940326/pexels-photo-3940326.jpeg",
+      image: "https://images.pexels.com/photos/3940326/pexels-photo-3940326.jpeg?auto=compress&cs=tinysrgb&w=1280",
       step: "03",
     },
   ]
@@ -233,7 +233,7 @@ const CraftSection = () => {
               <motion.div variants={itemVariants} whileHover={{ scale: 1.02 }} className="lg:w-2/5 relative group">
                 <div className="relative overflow-hidden rounded-3xl shadow-2xl">
                   <img
-                    src="https://images.pexels.com/photos/3912954/pexels-photo-3912954.jpeg"
+                    src="https://images.pexels.com/photos/3912954/pexels-photo-3912954.jpeg?auto=compress&cs=tinysrgb&w=1280"
                     alt="Professional installation"
                     className="w-full h-96 object-cover group-hover:scale-105 transition-transform duration-500"
                   />

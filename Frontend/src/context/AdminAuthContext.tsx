@@ -1,8 +1,9 @@
 // context/AdminAuthContext.tsx
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
+import { API_URL } from "../config/index"
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+const API_BASE_URL = API_URL
 
 export interface AdminUser {
   _id: string

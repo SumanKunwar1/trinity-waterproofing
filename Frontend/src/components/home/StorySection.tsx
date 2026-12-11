@@ -63,7 +63,7 @@ const StorySection = () => {
                 <div className="relative h-full rounded-2xl overflow-hidden shadow-2xl">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent to-ivory/10 z-10"></div>
                   <img
-                    src="https://res.cloudinary.com/dihev9qxc/image/upload/v1767255187/a-cinematic-wide-angle-photograph-of-a-s_OGYDdWv1TVavm8RZbvV-Ag_CQNhXncoS-6h1RDWCqwemw_widjot.jpg"
+                    src="https://res.cloudinary.com/dihev9qxc/image/upload/f_auto,q_auto,c_limit,w_1600/v1767255187/a-cinematic-wide-angle-photograph-of-a-s_OGYDdWv1TVavm8RZbvV-Ag_CQNhXncoS-6h1RDWCqwemw_widjot.jpg"
                     alt="Trinity Waterproofing team at work"
                     className="w-full h-full object-cover object-center"
                   />
